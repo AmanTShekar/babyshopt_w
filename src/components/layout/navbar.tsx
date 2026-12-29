@@ -8,7 +8,6 @@ import { Heart, Menu, Search, ShoppingBasket, X } from "lucide-react";
 import { shopConfig } from "@/config/shop";
 import { categories } from "@/data/catalog";
 import { useShop } from "@/components/shop-provider";
-import { SearchExpand } from "@/components/motion/overlays";
 import { RollingNumber } from "@/components/motion/feedback";
 import { MoonLogoMark } from "@/components/brand/logo-marks";
 import { springGlide, springJelly, transitionExitQuick } from "@/lib/motion-tokens";
@@ -36,10 +35,17 @@ export function Navbar() {
   const { cartCount, basketBounceKey, wishlist, setCartOpen, cartTriggerRef } = useShop();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [navQuery, setNavQuery] = useState("");
 
   // On routes where MobileTabBar hides (checkout & product detail), keep Cart visible top-right on phones
   const hideBottomBar =
     pathname.startsWith("/checkout") || pathname.startsWith("/products/");
+
+  function handleSearchSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const cleaned = navQuery.trim();
+    router.push(cleaned ? `/search?q=${encodeURIComponent(cleaned)}` : "/search");
+  }
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -76,7 +82,7 @@ export function Navbar() {
       <header className="sticky top-0 z-30 w-full px-3 pt-2 pb-1 sm:px-5 lg:pt-3">
         <div
           className={cn(
-            "ios-glass mx-auto flex h-14 max-w-[66rem] items-center justify-between gap-1.5 rounded-full px-1.5 transition-[background-color,border-color] duration-[var(--duration-ui)] ease-[var(--ease-soft)] sm:h-16 sm:gap-2 sm:px-3",
+            "ios-glass mx-auto flex h-14 max-w-[70rem] items-center justify-between gap-1.5 rounded-full px-1.5 transition-[background-color,border-color] duration-[var(--duration-ui)] ease-[var(--ease-soft)] sm:h-16 sm:gap-2.5 sm:px-3",
             scrolled && "border-line-strong/80",
           )}
         >
@@ -108,12 +114,7 @@ export function Navbar() {
               >
                 <MoonLogoMark variant="crescent" className="h-9 w-9 sm:h-10 sm:w-10" />
               </motion.span>
-              <span
-                className={cn(
-                  "font-display text-lg font-medium tracking-[-0.015em] whitespace-nowrap text-ink",
-                  hideBottomBar && "hidden min-[380px]:inline",
-                )}
-              >
+              <span className="font-display text-lg font-medium tracking-[-0.015em] whitespace-nowrap text-ink">
                 {shopConfig.name}
               </span>
             </Link>
@@ -150,15 +151,39 @@ export function Navbar() {
             })}
           </nav>
 
-          {/* Right: Desktop Search/Wishlist/Cart; Mobile hides duplicate Search on Home (pill below) and hides Cart when bottom bar is shown */}
+          {/* Right: Always-visible desktop search + Wishlist + Cart (mobile shows search bar directly below) */}
           <div className="flex shrink-0 items-center gap-1.5">
-            <div className={pathname === "/" ? "hidden lg:flex" : "flex"}>
-              <SearchExpand
-                onSubmit={(query) => {
-                  router.push(`/search?q=${encodeURIComponent(query)}`);
-                }}
+            <form
+              role="search"
+              onSubmit={handleSearchSubmit}
+              className="hidden min-h-11 w-48 items-center rounded-full border border-line bg-surface-elevated px-1 transition-colors focus-within:border-button focus-within:outline-[3px] focus-within:outline-[var(--focus-ring-color)] focus-within:outline-offset-[3px] lg:flex xl:w-60"
+            >
+              <button
+                type="submit"
+                aria-label="Search products"
+                className="tap-control inline-flex h-11 w-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-button hover:bg-surface"
+              >
+                <Search className="h-5 w-5" aria-hidden="true" strokeWidth={2.1} />
+              </button>
+              <input
+                type="search"
+                value={navQuery}
+                onChange={(e) => setNavQuery(e.target.value)}
+                placeholder="Search items..."
+                aria-label="Search items"
+                className="min-h-10 w-full min-w-0 bg-transparent pr-2 text-ui text-ink placeholder:text-ink-secondary focus:outline-none [&::-webkit-search-cancel-button]:hidden"
               />
-            </div>
+              {navQuery.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setNavQuery("")}
+                  aria-label="Clear search"
+                  className="tap-control inline-flex h-11 w-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-secondary hover:bg-surface hover:text-ink"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" strokeWidth={2.2} />
+                </button>
+              )}
+            </form>
 
             <Link
               href="/wishlist"
@@ -213,17 +238,41 @@ export function Navbar() {
           </div>
         </div>
 
-        {/* Mobile app-style quick search pill (Flipkart/Amazon mobile feel) on Home only */}
-        {pathname === "/" && (
-          <div className="mx-auto mt-2 max-w-[32rem] lg:hidden">
-            <Link
-              href="/search"
-              className="ios-glass flex min-h-11 items-center gap-2.5 rounded-full px-4 text-ui text-ink-secondary hover:border-line-strong"
-            >
-              <Search className="h-5 w-5 shrink-0 text-button" aria-hidden="true" strokeWidth={2.1} />
-              <span className="truncate">Search blankets, caps, gifts...</span>
-            </Link>
-          </div>
+        {/* Mobile & tablet always-visible search bar (hidden only on /search so we never stack two identical inputs) */}
+        {pathname !== "/search" && (
+          <form
+            role="search"
+            onSubmit={handleSearchSubmit}
+            className="mx-auto mt-2 max-w-[36rem] lg:hidden"
+          >
+            <div className="ios-glass flex min-h-11 items-center rounded-full px-1 focus-within:border-button focus-within:outline-[3px] focus-within:outline-[var(--focus-ring-color)] focus-within:outline-offset-[3px]">
+              <button
+                type="submit"
+                aria-label="Search products"
+                className="tap-control inline-flex h-11 w-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-button hover:bg-surface"
+              >
+                <Search className="h-5 w-5" aria-hidden="true" strokeWidth={2.1} />
+              </button>
+              <input
+                type="search"
+                value={navQuery}
+                onChange={(e) => setNavQuery(e.target.value)}
+                placeholder="Search blankets, caps, gifts..."
+                aria-label="Search blankets, caps, gifts"
+                className="min-h-11 w-full min-w-0 bg-transparent pr-3 text-ui text-ink placeholder:text-ink-secondary focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+              />
+              {navQuery.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setNavQuery("")}
+                  aria-label="Clear search"
+                  className="tap-control inline-flex h-11 w-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-secondary hover:bg-surface hover:text-ink"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" strokeWidth={2.2} />
+                </button>
+              )}
+            </div>
+          </form>
         )}
       </header>
 

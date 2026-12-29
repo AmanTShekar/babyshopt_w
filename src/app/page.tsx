@@ -82,7 +82,7 @@ export default function HomePage() {
       {/* 2. Age picker (thread becomes horizontal stitched growth chart) */}
       <section
         id="shop-by-age"
-        className="scroll-mt-24 bg-surface py-14 sm:py-20"
+        className="scroll-mt-32 bg-surface py-14 sm:py-20 lg:scroll-mt-24"
       >
         <div className="container-nest flex flex-col gap-6">
           <div className="flex max-w-[42rem] flex-col gap-2">
