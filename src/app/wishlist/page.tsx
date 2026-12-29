@@ -31,11 +31,11 @@ export default function WishlistPage() {
             action={<ButtonLink href="/shop">Browse shop</ButtonLink>}
           />
         ) : (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
             {wishlistProducts.map((product) => (
               <article
                 key={product.id}
-                className="flex flex-col rounded-[var(--radius-card)] border border-line bg-surface-elevated p-4"
+                className="flex min-w-0 flex-col rounded-[var(--radius-card)] border border-line bg-surface-elevated p-2.5 sm:p-4"
               >
                 <Link
                   href={`/products/${product.slug}`}
@@ -62,15 +62,17 @@ export default function WishlistPage() {
                   <div className="mt-auto flex items-center gap-2 pt-3">
                     <Button
                       fullWidth
-                      size="md"
+                      size="sm"
                       onClick={(e) => {
                         addToCart(product, e.currentTarget);
                         toggleWishlist(product);
                         pushToast({ message: `Moved ${product.name} to cart` });
                       }}
+                      className="min-w-0 px-2.5 sm:px-4"
                     >
-                      <ShoppingBag className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      <span>Move to cart</span>
+                      <ShoppingBag className="hidden h-4 w-4 shrink-0 sm:block" aria-hidden="true" />
+                      <span className="sm:hidden">Move</span>
+                      <span className="hidden sm:inline">Move to cart</span>
                     </Button>
                     <Button
                       variant="soft"

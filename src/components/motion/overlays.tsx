@@ -437,8 +437,8 @@ export function CardStack({
   };
 
   const transforms = [
-    fanned ? { x: -46, y: 10, rotate: -11 } : { x: -14, y: 8, rotate: -4 },
-    fanned ? { x: 46, y: 10, rotate: 11 } : { x: 14, y: 8, rotate: 4 },
+    fanned ? { x: -34, y: 8, rotate: -9 } : { x: -9, y: 6, rotate: -3 },
+    fanned ? { x: 34, y: 8, rotate: 9 } : { x: 9, y: 6, rotate: 3 },
     fanned ? { x: 0, y: -10, rotate: 0 } : { x: 0, y: 0, rotate: 0 },
   ];
 
@@ -451,7 +451,7 @@ export function CardStack({
       aria-expanded={fanned}
       aria-label={fanned ? "Stack gift set preview cards" : "Fan out gift set preview cards"}
       className={cn(
-        "group relative mx-auto block h-80 w-64 cursor-pointer rounded-[var(--radius-card)] sm:h-[25rem] sm:w-[19rem]",
+        "group relative mx-auto block h-72 w-[min(14rem,68vw)] cursor-pointer rounded-[var(--radius-card)] sm:h-[25rem] sm:w-[19rem]",
         className,
       )}
     >

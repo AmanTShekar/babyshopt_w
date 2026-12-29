@@ -74,7 +74,7 @@ export function ToastStack({
             }
             transition={reduced ? { duration: 0.1 } : springJelly}
             style={{ transformOrigin: "top center" }}
-            className="pointer-events-auto flex max-w-[min(26rem,100%)] items-center gap-2 rounded-full border border-line-strong bg-surface-elevated/95 py-1.5 pr-1.5 pl-4 text-ink shadow-tinted-lg backdrop-blur-md"
+            className="pointer-events-auto flex max-w-[min(26rem,100%)] items-center gap-2 rounded-full border border-line-strong bg-surface-elevated py-1.5 pr-1.5 pl-4 text-ink shadow-tinted-lg"
           >
             <span
               aria-hidden="true"

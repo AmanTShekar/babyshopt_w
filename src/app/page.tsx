@@ -40,8 +40,11 @@ export default function HomePage() {
           {/* Phone: headline & button directly under photo. Desktop: left with stitched thread */}
           <div className="order-2 flex flex-col items-center gap-3 text-center sm:gap-5 lg:order-1 lg:col-span-7 lg:items-start lg:text-left">
             <p className="inline-flex items-center gap-2 text-ui font-semibold text-ink-secondary">
-              <BabyRattleIcon className="h-5 w-5" />
-              <span>{shopConfig.name} · Growing up, one stitch at a time</span>
+              <BabyRattleIcon className="h-5 w-5 shrink-0" />
+              <span className="sm:hidden">Growing up, one stitch at a time</span>
+              <span className="hidden sm:inline">
+                {shopConfig.name} · Growing up, one stitch at a time
+              </span>
             </p>
 
             <h1 className="font-display text-[2.15rem] font-semibold leading-[1.06] text-ink sm:text-4xl">

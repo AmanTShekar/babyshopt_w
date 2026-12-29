@@ -24,7 +24,7 @@ export function HeroArchPhoto() {
       initial={reduced ? { opacity: 1 } : { opacity: 0.9, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={reduced ? { duration: 0 } : transitionReveal}
-      className="relative mx-auto w-full max-w-[15rem] sm:max-w-[19rem] lg:max-w-[24.5rem]"
+      className="relative mx-auto w-full max-w-[13rem] min-[390px]:max-w-[15rem] sm:max-w-[19rem] lg:max-w-[24.5rem]"
     >
       {/* Subtle tiny stitched stars around the nursery window */}
       <StarStitchSvg className="pointer-events-none absolute -top-3 -left-3 hidden h-6 w-6 lg:block" />
@@ -54,7 +54,7 @@ export function HeroClouds() {
       className="pointer-events-none absolute inset-x-0 top-4 overflow-hidden"
     >
       <div className="container-nest relative h-20">
-        <CloudLineSvg className="animate-cloud-drift absolute top-0 right-4 h-7 w-20 text-line-strong/70 sm:h-9 sm:w-28" />
+        <CloudLineSvg className="animate-cloud-drift absolute top-0 right-4 hidden h-7 w-20 text-line-strong/70 min-[390px]:block sm:h-9 sm:w-28" />
         <CloudLineSvg className="animate-cloud-drift absolute top-8 left-10 hidden h-6 w-16 text-line-strong/55 lg:block [animation-delay:-7s]" />
         <StarStitchSvg className="absolute top-3 left-1/3 hidden h-4 w-4 opacity-70 lg:block" />
       </div>

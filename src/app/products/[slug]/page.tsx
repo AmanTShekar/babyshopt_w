@@ -73,7 +73,7 @@ export default async function ProductPage({
   };
 
   return (
-    <main id="main-content" className="fabric-grain flex-1 pb-16 pt-8 sm:pt-12">
+    <main id="main-content" className="fabric-grain flex-1 pb-28 pt-8 sm:pt-12 lg:pb-16">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -209,6 +209,23 @@ export default async function ProductPage({
 
         {/* Recently viewed */}
         <RecentlyViewedStrip currentId={product.id} />
+      </div>
+
+      {/* Calm sticky mobile add-to-cart bar (< lg only) */}
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface-elevated/96 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-tinted-lg backdrop-blur-md lg:hidden">
+        <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate font-display text-ui font-medium text-ink">
+              {product.name}
+            </p>
+            <p className="font-sans text-base font-bold text-ink tabular-nums">
+              {formatPrice(product.price)}
+            </p>
+          </div>
+          <div className="w-36 shrink-0 sm:w-44">
+            <AddToCartButton product={product} size="sm" compactMobile />
+          </div>
+        </div>
       </div>
     </main>
   );
