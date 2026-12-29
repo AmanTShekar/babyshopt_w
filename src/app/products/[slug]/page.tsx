@@ -200,7 +200,7 @@ export default async function ProductPage({
           <h2 className="font-display text-2xl font-medium text-ink">
             You may also like
           </h2>
-          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-x-3 gap-y-4 sm:gap-5 lg:grid-cols-4">
             {related.map((item) => (
               <ProductCard key={item.id} product={item} compactMobile />
             ))}

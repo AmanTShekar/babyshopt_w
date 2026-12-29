@@ -131,12 +131,15 @@ export function ProductCard({
         />
       </div>
 
-      <div className={cn("flex flex-1 flex-col", compactMobile ? "gap-1.5 pt-2.5 sm:gap-2 sm:pt-3" : "gap-3 pt-4")}>
-        <div className="flex flex-col gap-0.5">
+      <div className={cn("flex min-w-0 flex-1 flex-col", compactMobile ? "gap-1.5 pt-2.5 sm:gap-2 sm:pt-3" : "gap-3 pt-4")}>
+        <div className="flex min-w-0 flex-col gap-0.5">
           <p className="truncate text-ui text-ink-secondary">{product.ageLabel}</p>
 
-          <h3 className="line-clamp-2 font-display text-base font-medium leading-snug text-ink sm:text-lg">
-            <Link href={targetHref} className="hover:underline underline-offset-4">
+          <h3 className="font-display text-base font-medium leading-snug text-ink sm:text-lg">
+            <Link
+              href={targetHref}
+              className="line-clamp-2 hover:underline underline-offset-4"
+            >
               {product.name}
             </Link>
           </h3>

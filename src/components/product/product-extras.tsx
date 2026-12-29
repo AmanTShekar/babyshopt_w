@@ -83,7 +83,7 @@ export function RecentlyViewedStrip({ currentId }: { currentId: string }) {
       <h2 className="font-display text-2xl font-medium text-ink">
         Recently viewed
       </h2>
-      <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-4 sm:gap-5 lg:grid-cols-4">
         {items.map((item) => (
           <ProductCard key={item.id} product={item} compactMobile />
         ))}

@@ -35,40 +35,42 @@ export default function WishlistPage() {
             {wishlistProducts.map((product) => (
               <article
                 key={product.id}
-                className="flex min-w-0 flex-col rounded-[var(--radius-card)] border border-line bg-surface-elevated p-2.5 sm:p-4"
+                className="flex min-w-0 flex-col rounded-[var(--radius-control)] border border-line bg-surface-elevated p-2 sm:rounded-[var(--radius-card)] sm:p-4"
               >
                 <Link
                   href={`/products/${product.slug}`}
-                  className="relative aspect-[4/5] w-full overflow-hidden rounded-[var(--radius-control)] border border-line bg-surface"
+                  className="relative aspect-[4/5] w-full overflow-hidden rounded-[calc(var(--radius-control)-4px)] border border-line bg-surface sm:rounded-[var(--radius-control)]"
                 >
                   <Image
                     src={product.images[0].src ?? "/products/hero-blanket.jpg"}
                     alt={product.images[0].alt}
                     fill
-                    sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
+                    sizes="(max-width: 639px) 50vw, (max-width: 1023px) 33vw, 25vw"
                     className="object-cover"
                   />
                 </Link>
-                <div className="flex flex-1 flex-col gap-2 pt-4">
-                  <p className="text-ui text-ink-secondary">{product.ageLabel}</p>
-                  <h2 className="line-clamp-2 font-display text-lg font-medium text-ink">
-                    <Link href={`/products/${product.slug}`} className="hover:underline">
+                <div className="flex min-w-0 flex-1 flex-col gap-1.5 pt-2.5 sm:gap-2 sm:pt-4">
+                  <p className="truncate text-ui text-ink-secondary">{product.ageLabel}</p>
+                  <h2 className="font-display text-base font-medium leading-snug text-ink sm:text-lg">
+                    <Link
+                      href={`/products/${product.slug}`}
+                      className="line-clamp-2 hover:underline underline-offset-4"
+                    >
                       {product.name}
                     </Link>
                   </h2>
-                  <p className="font-sans text-base font-bold text-ink tabular-nums">
+                  <p className="font-sans text-base font-bold text-ink tabular-nums sm:text-lg">
                     {formatPrice(product.price)}
                   </p>
-                  <div className="mt-auto flex items-center gap-2 pt-3">
+                  <div className="mt-auto flex items-center gap-1.5 pt-2 sm:gap-2 sm:pt-3">
                     <Button
-                      fullWidth
                       size="sm"
                       onClick={(e) => {
                         addToCart(product, e.currentTarget);
                         toggleWishlist(product);
                         pushToast({ message: `Moved ${product.name} to cart` });
                       }}
-                      className="min-w-0 px-2.5 sm:px-4"
+                      className="min-w-0 flex-1 px-2 sm:px-4"
                     >
                       <ShoppingBag className="hidden h-4 w-4 shrink-0 sm:block" aria-hidden="true" />
                       <span className="sm:hidden">Move</span>
@@ -79,6 +81,7 @@ export default function WishlistPage() {
                       size="icon"
                       aria-label={`Remove ${product.name} from wishlist`}
                       onClick={() => toggleWishlist(product)}
+                      className="shrink-0"
                     >
                       <Trash2 className="h-4 w-4" aria-hidden="true" />
                     </Button>

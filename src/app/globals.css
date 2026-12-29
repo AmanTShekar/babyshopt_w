@@ -134,14 +134,22 @@
     );
   }
 
-  /* Soft nursery shelf baseline under shelf cards */
+  /* Soft nursery shelf baseline under shelf cards (stays inside grid item flow) */
   .nursery-shelf {
     position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .nursery-shelf > article {
+    flex: 1 1 auto;
+    height: auto;
   }
 
   .nursery-shelf::after {
     content: "";
     display: block;
+    flex-shrink: 0;
     height: 8px;
     margin-top: 0.75rem;
     border-radius: 9999px;

@@ -153,7 +153,7 @@ export function GrowthChartAgePicker() {
         </ButtonLink>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-5 lg:grid-cols-4">
         {matching.map((product) => (
           <div key={product.id} className="nursery-shelf">
             <ProductCard product={product} compactMobile />
