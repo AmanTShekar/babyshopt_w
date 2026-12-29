@@ -1,0 +1,71 @@
+import { Suspense } from "react";
+import type { Metadata, Viewport } from "next";
+import { Fredoka, Nunito } from "next/font/google";
+import { MotionProvider } from "@/components/motion-provider";
+import { ShopProvider } from "@/components/shop-provider";
+import { Navbar } from "@/components/layout/navbar";
+import { Footer } from "@/components/layout/footer";
+import { CartDrawer } from "@/components/layout/cart-drawer";
+import { shopConfig } from "@/config/shop";
+import "./globals.css";
+
+const fredoka = Fredoka({
+  subsets: ["latin"],
+  weight: ["500", "600"],
+  variable: "--font-fredoka",
+  display: "swap",
+});
+
+const nunito = Nunito({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-nunito",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  metadataBase: new URL(shopConfig.siteUrl),
+  title: {
+    default: `${shopConfig.name} | ${shopConfig.tagline}`,
+    template: `%s · ${shopConfig.name}`,
+  },
+  description: shopConfig.description,
+  alternates: {
+    canonical: "/",
+  },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#f8f9fe",
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="en-IN" className={`${fredoka.variable} ${nunito.variable}`}>
+      <body className="flex min-h-svh flex-col antialiased">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-full focus:bg-button focus:px-5 focus:text-ui focus:font-semibold focus:text-button-text focus:shadow-tinted"
+        >
+          Skip to content
+        </a>
+        <MotionProvider>
+          <ShopProvider>
+            <Suspense fallback={<div className="sticky top-0 z-30 h-20 w-full bg-page/80" />}>
+              <Navbar />
+            </Suspense>
+            <div className="flex flex-1 flex-col">{children}</div>
+            <Footer />
+            <CartDrawer />
+          </ShopProvider>
+        </MotionProvider>
+      </body>
+    </html>
+  );
+}

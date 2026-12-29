@@ -1,0 +1,381 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+@layer base {
+  html {
+    background-color: var(--color-page);
+    color: var(--color-text);
+    font-size: 16px;
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-page);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: 1.125rem; /* 18px body copy */
+    font-weight: 400;
+    line-height: 1.6;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    color: var(--color-text);
+    text-wrap: balance;
+    letter-spacing: -0.01em;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  blockquote p {
+    text-indent: -0.42em;
+  }
+
+  @supports (hanging-punctuation: first) {
+    blockquote p {
+      hanging-punctuation: first;
+      text-indent: 0;
+    }
+  }
+
+  :focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  .night-surface :focus-visible {
+    outline-color: var(--color-night-text);
+  }
+
+  ::selection {
+    background-color: oklch(0.86 0.065 265);
+    color: var(--color-text);
+  }
+}
+
+@layer components {
+  /* Very light linen/fabric grain texture (no generic blobs or heavy washes) */
+  .fabric-grain {
+    background-color: var(--color-page);
+    background-image:
+      repeating-linear-gradient(
+        0deg,
+        oklch(0.45 0.08 265 / 0.018) 0px,
+        oklch(0.45 0.08 265 / 0.018) 1px,
+        transparent 1px,
+        transparent 4px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        oklch(0.45 0.08 265 / 0.014) 0px,
+        oklch(0.45 0.08 265 / 0.014) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+  }
+
+  .bg-soft-page {
+    background-color: var(--color-page);
+    background-image:
+      repeating-linear-gradient(
+        0deg,
+        oklch(0.45 0.08 265 / 0.015) 0px,
+        oklch(0.45 0.08 265 / 0.015) 1px,
+        transparent 1px,
+        transparent 5px
+      );
+  }
+
+  .bg-section-fade {
+    background-image: var(--gradient-section-fade);
+  }
+
+  /* Nursery window arch shape (hero and category photos) */
+  .nursery-arch {
+    border-radius: 9999px 9999px var(--radius-card) var(--radius-card);
+  }
+
+  /* Quiet stitched dividers & borders */
+  .stitch-divider {
+    border-top: 2px dashed var(--color-line-strong);
+  }
+
+  .stitch-frame {
+    border: 2px dashed var(--color-line-strong);
+  }
+
+  .stitch-thread-v {
+    width: 2px;
+    background-image: repeating-linear-gradient(
+      180deg,
+      var(--color-thread) 0px,
+      var(--color-thread) 6px,
+      transparent 6px,
+      transparent 12px
+    );
+  }
+
+  .stitch-thread-h {
+    height: 2px;
+    background-image: repeating-linear-gradient(
+      90deg,
+      var(--color-thread) 0px,
+      var(--color-thread) 6px,
+      transparent 6px,
+      transparent 12px
+    );
+  }
+
+  /* Soft nursery shelf baseline under shelf cards */
+  .nursery-shelf {
+    position: relative;
+  }
+
+  .nursery-shelf::after {
+    content: "";
+    display: block;
+    height: 8px;
+    margin-top: 0.75rem;
+    border-radius: 9999px;
+    background-color: var(--color-line);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .container-nest {
+    width: 100%;
+    max-width: var(--container-max);
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 4vw, 2rem);
+  }
+
+  .nudge-up-px {
+    transform: translateY(-0.5px);
+  }
+
+  .nudge-right-px {
+    transform: translateX(1px);
+  }
+
+  /* Product card hover lift and second-image crossfade */
+  .product-card-lift {
+    transition:
+      transform var(--duration-ui) var(--ease-soft),
+      box-shadow var(--duration-ui) var(--ease-soft),
+      border-color var(--duration-ui) var(--ease-soft);
+  }
+
+  .product-card-image-primary,
+  .product-card-image-secondary {
+    transition:
+      opacity 420ms var(--ease-soft),
+      transform 480ms var(--ease-soft);
+  }
+
+  .product-card-image-secondary {
+    opacity: 0;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .product-card-lift:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--color-line-strong);
+    }
+
+    .product-card-lift:hover .product-card-image-secondary {
+      opacity: 1;
+      transform: scale(1.02);
+    }
+
+    .product-card-lift:hover .product-card-image-primary-swap {
+      opacity: 0;
+    }
+  }
+
+  .product-card-lift:focus-within {
+    box-shadow: var(--shadow-sm);
+  }
+
+  .tap-control {
+    min-height: var(--tap-min);
+    box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.35);
+    transition:
+      background-color var(--duration-tap) var(--ease-soft),
+      border-color var(--duration-tap) var(--ease-soft),
+      color var(--duration-tap) var(--ease-soft),
+      transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      box-shadow var(--duration-tap) var(--ease-soft);
+  }
+
+  .tap-control:active:not(:disabled) {
+    transform: scaleX(1.07) scaleY(0.9);
+  }
+
+  /* Subtle plush silicone pill sheen (hue 265 only) */
+  .toy-pill {
+    box-shadow:
+      inset 0 1.5px 0 oklch(1 0 0 / 0.72),
+      inset 0 -2px 0 oklch(0.45 0.12 265 / 0.06),
+      var(--shadow-sm);
+  }
+
+  .toy-pill-dark {
+    box-shadow:
+      inset 0 1.5px 0 oklch(1 0 0 / 0.28),
+      inset 0 -2px 0 oklch(0.28 0.08 265 / 0.28),
+      var(--shadow-sm);
+  }
+
+  .animate-error-shake {
+    animation: nest-error-shake 320ms var(--ease-soft) 1;
+  }
+
+  .animate-moon-sway {
+    transform-origin: 50% 10%;
+    animation: nest-moon-sway-once 760ms var(--ease-soft) 1;
+  }
+
+  .animate-cloud-drift {
+    animation: nest-cloud-drift 18s ease-in-out infinite;
+  }
+
+  .animate-basket-bounce {
+    animation: nest-basket-bounce 420ms var(--ease-soft) 1;
+  }
+
+  .animate-mobile-sway {
+    transform-origin: 50% 6%;
+    animation: nest-mobile-sway 3.6s ease-in-out infinite;
+  }
+
+  .animate-block-hop {
+    animation: nest-block-hop 0.9s var(--ease-soft) infinite;
+  }
+
+  .animate-bear-breathe {
+    transform-origin: 50% 70%;
+    animation: nest-bear-breathe 4s ease-in-out infinite;
+  }
+}
+
+@keyframes nest-error-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-6px);
+  }
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes nest-moon-sway-once {
+  0% {
+    transform: rotate(0deg);
+  }
+  28% {
+    transform: rotate(-10deg);
+  }
+  62% {
+    transform: rotate(6deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes nest-cloud-drift {
+  0%,
+  100% {
+    transform: translateX(0px);
+  }
+  50% {
+    transform: translateX(14px);
+  }
+}
+
+@keyframes nest-basket-bounce {
+  0%,
+  100% {
+    transform: scaleX(1) scaleY(1) translateY(0);
+  }
+  28% {
+    transform: scaleX(1.16) scaleY(0.84) translateY(2px);
+  }
+  58% {
+    transform: scaleX(0.92) scaleY(1.12) translateY(-5px);
+  }
+  80% {
+    transform: scaleX(1.04) scaleY(0.96) translateY(0);
+  }
+}
+
+@keyframes nest-mobile-sway {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes nest-block-hop {
+  0%,
+  70%,
+  100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes nest-bear-breathe {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(1.03);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .product-card-lift:hover {
+    transform: none;
+  }
+
+  .product-card-lift:hover .product-card-image-secondary {
+    transform: none;
+  }
+}
