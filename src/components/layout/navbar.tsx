@@ -42,7 +42,10 @@ export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [navQuery, setNavQuery] = useState("");
   const [searchFocused, setSearchFocused] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const desktopInputRef = useRef<HTMLInputElement | null>(null);
+  const mobileInputRef = useRef<HTMLInputElement | null>(null);
+  const mobileTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   const searchExpanded = searchFocused || navQuery.length > 0;
   const liquidTransition = reduced ? { duration: 0 } : springLiquid;
@@ -51,15 +54,41 @@ export function Navbar() {
   const hideBottomBar =
     pathname.startsWith("/checkout") || pathname.startsWith("/products/");
 
+  useEffect(() => {
+    if (!mobileSearchOpen) return;
+    const frame = requestAnimationFrame(() => mobileInputRef.current?.focus());
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setMobileSearchOpen(false);
+        mobileTriggerRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [mobileSearchOpen]);
+
   function handleSearchSubmit(e: React.FormEvent) {
     e.preventDefault();
     const cleaned = navQuery.trim();
     if (!cleaned) {
-      desktopInputRef.current?.focus();
-      if (window.innerWidth < 1024) router.push("/search");
+      if (window.innerWidth < 1024) {
+        mobileInputRef.current?.focus();
+      } else {
+        desktopInputRef.current?.focus();
+      }
       return;
     }
+    setMobileSearchOpen(false);
     router.push(`/search?q=${encodeURIComponent(cleaned)}`);
+  }
+
+  function closeMobileSearch() {
+    setMobileSearchOpen(false);
+    mobileTriggerRef.current?.focus();
   }
 
   function handleDesktopSearchKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
@@ -137,7 +166,12 @@ export function Navbar() {
               >
                 <MoonLogoMark variant="crescent" className="h-9 w-9 sm:h-10 sm:w-10" />
               </motion.span>
-              <span className="font-display text-lg font-medium tracking-[-0.015em] whitespace-nowrap text-ink">
+              <span
+                className={cn(
+                  "font-display text-lg font-medium tracking-[-0.015em] whitespace-nowrap text-ink",
+                  hideBottomBar && "hidden min-[380px]:inline",
+                )}
+              >
                 {shopConfig.name}
               </span>
             </Link>
@@ -197,8 +231,21 @@ export function Navbar() {
             })}
           </motion.nav>
 
-          {/* Right: Always-visible desktop search (expands smoothly like liquid on focus) + Wishlist + Cart */}
+          {/* Right: Mobile search icon (drops bar from right on tap) + Desktop always-visible expanding search + Wishlist + Cart */}
           <div className="flex shrink-0 items-center gap-1.5">
+            <motion.button
+              ref={mobileTriggerRef}
+              type="button"
+              onClick={() => setMobileSearchOpen(true)}
+              aria-label="Open search"
+              aria-expanded={mobileSearchOpen}
+              whileTap={reduced ? undefined : { scaleX: 1.12, scaleY: 0.88 }}
+              transition={springJelly}
+              className="tap-control inline-flex h-11 w-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-line bg-surface-elevated text-ink hover:bg-surface lg:hidden"
+            >
+              <Search className="h-5 w-5" aria-hidden="true" strokeWidth={2.1} />
+            </motion.button>
+
             <motion.form
               layout
               transition={liquidTransition}
@@ -322,14 +369,35 @@ export function Navbar() {
         </div>
         </LayoutGroup>
 
-        {/* Mobile & tablet always-visible search bar (hidden only on /search so we never stack two identical inputs) */}
-        {pathname !== "/search" && (
-          <form
-            role="search"
-            onSubmit={handleSearchSubmit}
-            className="mx-auto mt-2 max-w-[36rem] lg:hidden"
-          >
-            <div className="ios-glass flex min-h-11 items-center rounded-full px-1 focus-within:border-button focus-within:outline-[3px] focus-within:outline-[var(--focus-ring-color)] focus-within:outline-offset-[3px]">
+        {/* Mobile & tablet drop-from-right frosted search overlay (never on desktop) */}
+        <AnimatePresence>
+          {mobileSearchOpen && (
+            <motion.form
+              key="mobile-search-drop"
+              role="search"
+              onSubmit={handleSearchSubmit}
+              initial={
+                reduced
+                  ? { opacity: 0 }
+                  : { opacity: 0, scaleX: 0.28, scaleY: 0.82, x: 10, y: -4 }
+              }
+              animate={{ opacity: 1, scaleX: 1, scaleY: 1, x: 0, y: 0 }}
+              exit={
+                reduced
+                  ? { opacity: 0 }
+                  : {
+                      opacity: 0,
+                      scaleX: 0.32,
+                      scaleY: 0.82,
+                      x: 10,
+                      y: -4,
+                      transition: transitionExitQuick,
+                    }
+              }
+              transition={liquidTransition}
+              style={{ transformOrigin: "top right", borderRadius: 9999 }}
+              className="absolute inset-x-3 top-2 z-40 mx-auto flex h-14 max-w-[70rem] items-center gap-1 border border-button/70 bg-surface-elevated px-1.5 shadow-tinted-lg focus-within:border-button focus-within:outline-[3px] focus-within:outline-[var(--focus-ring-color)] focus-within:outline-offset-[3px] sm:inset-x-5 sm:h-16 sm:px-2.5 lg:hidden"
+            >
               <button
                 type="submit"
                 aria-label="Search products"
@@ -338,26 +406,25 @@ export function Navbar() {
                 <Search className="h-5 w-5" aria-hidden="true" strokeWidth={2.1} />
               </button>
               <input
+                ref={mobileInputRef}
                 type="search"
                 value={navQuery}
                 onChange={(e) => setNavQuery(e.target.value)}
                 placeholder="Search blankets, caps, gifts..."
                 aria-label="Search blankets, caps, gifts"
-                className="min-h-11 w-full min-w-0 bg-transparent pr-3 text-ui text-ink placeholder:text-ink-secondary focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+                className="min-h-11 w-full min-w-0 bg-transparent pr-1 text-ui text-ink placeholder:text-ink-secondary focus:outline-none [&::-webkit-search-cancel-button]:hidden"
               />
-              {navQuery.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setNavQuery("")}
-                  aria-label="Clear search"
-                  className="tap-control inline-flex h-11 w-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-secondary hover:bg-surface hover:text-ink"
-                >
-                  <X className="h-4 w-4" aria-hidden="true" strokeWidth={2.2} />
-                </button>
-              )}
-            </div>
-          </form>
-        )}
+              <button
+                type="button"
+                onClick={closeMobileSearch}
+                aria-label="Close search"
+                className="tap-control inline-flex h-11 w-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-line bg-surface text-ink hover:bg-line"
+              >
+                <X className="h-5 w-5" aria-hidden="true" strokeWidth={2.1} />
+              </button>
+            </motion.form>
+          )}
+        </AnimatePresence>
       </header>
 
       {/* Mobile Menu Drawer */}

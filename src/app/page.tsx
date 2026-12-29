@@ -28,7 +28,7 @@ export default function HomePage() {
   return (
     <main id="main-content" className="fabric-grain relative flex flex-col">
       {/* 1. Hero (100svh min, photo-first on phone without scrolling, arched window right on desktop) */}
-      <section className="relative flex min-h-[calc(100svh-7.5rem)] flex-col justify-center overflow-hidden py-2 pb-22 sm:py-10 sm:pb-24 lg:min-h-[calc(100svh-4.75rem)] lg:py-12">
+      <section className="relative flex min-h-[calc(100svh-4.75rem)] flex-col justify-center overflow-hidden py-3 pb-24 sm:py-10 sm:pb-24 lg:py-12">
         <HeroClouds />
 
         <div className="container-nest relative z-10 grid grid-cols-1 items-center gap-3 sm:gap-8 lg:grid-cols-12 lg:gap-10">
@@ -82,7 +82,7 @@ export default function HomePage() {
       {/* 2. Age picker (thread becomes horizontal stitched growth chart) */}
       <section
         id="shop-by-age"
-        className="scroll-mt-32 bg-surface py-14 sm:py-20 lg:scroll-mt-24"
+        className="scroll-mt-24 bg-surface py-14 sm:py-20"
       >
         <div className="container-nest flex flex-col gap-6">
           <div className="flex max-w-[42rem] flex-col gap-2">
