@@ -13,7 +13,7 @@ import { Check, Lock } from "lucide-react";
 import {
   motionDuration,
   springGlide,
-  springJelly,
+  springLiquid,
   springPress,
   transitionQuick,
 } from "@/lib/motion-tokens";
@@ -439,9 +439,10 @@ export function TabPillGlide({
             {selected && (
               <motion.span
                 layoutId={layoutId}
-                transition={reduced ? { duration: 0 } : springJelly}
+                transition={reduced ? { duration: 0 } : springLiquid}
+                style={{ borderRadius: 9999 }}
                 aria-hidden="true"
-                className="absolute inset-0 rounded-full bg-button shadow-tinted-soft"
+                className="absolute inset-0 bg-button shadow-tinted-soft"
               />
             )}
             <span className="relative z-10">{item.label}</span>

@@ -13,7 +13,7 @@ import {
   StarStitchSvg,
   StitchedRulerLineSvg,
 } from "@/components/brand/baby-svgs";
-import { springJelly, transitionReveal } from "@/lib/motion-tokens";
+import { springLiquid, transitionReveal } from "@/lib/motion-tokens";
 import { cn } from "@/lib/cn";
 
 export function HeroArchPhoto() {
@@ -134,9 +134,10 @@ export function GrowthChartAgePicker() {
                     {selected && (
                       <motion.span
                         layoutId="growth-chart-pill"
-                        transition={reduced ? { duration: 0 } : springJelly}
+                        transition={reduced ? { duration: 0 } : springLiquid}
+                        style={{ borderRadius: 9999 }}
                         aria-hidden="true"
-                        className="absolute inset-0 rounded-full bg-button shadow-tinted-soft"
+                        className="absolute inset-0 bg-button shadow-tinted-soft"
                       />
                     )}
                     <span className="relative z-10">{group.short}</span>
