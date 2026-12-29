@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Heart, Menu, ShoppingBasket, X } from "lucide-react";
+import { Heart, Menu, Search, ShoppingBasket, X } from "lucide-react";
 import { shopConfig } from "@/config/shop";
 import { categories } from "@/data/catalog";
 import { useShop } from "@/components/shop-provider";
@@ -36,6 +36,10 @@ export function Navbar() {
   const { cartCount, basketBounceKey, wishlist, setCartOpen, cartTriggerRef } = useShop();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+
+  // On routes where MobileTabBar hides (checkout & product detail), keep Cart visible top-right on phones
+  const hideBottomBar =
+    pathname.startsWith("/checkout") || pathname.startsWith("/products/");
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -69,13 +73,11 @@ export function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-30 w-full px-3 pt-3 pb-1 sm:px-5">
+      <header className="sticky top-0 z-30 w-full px-3 pt-2 pb-1 sm:px-5 lg:pt-3">
         <div
           className={cn(
-            "toy-pill mx-auto flex h-16 max-w-[66rem] items-center justify-between gap-2 rounded-full border px-2 transition-[background-color,border-color,backdrop-filter] duration-[var(--duration-ui)] ease-[var(--ease-soft)] sm:px-3",
-            scrolled
-              ? "border-line-strong/80 bg-page/88 backdrop-blur-md"
-              : "border-line bg-surface-elevated/95 backdrop-blur-sm",
+            "ios-glass mx-auto flex h-14 max-w-[66rem] items-center justify-between gap-1.5 rounded-full px-1.5 transition-[background-color,border-color] duration-[var(--duration-ui)] ease-[var(--ease-soft)] sm:h-16 sm:gap-2 sm:px-3",
+            scrolled && "border-line-strong/80",
           )}
         >
           {/* Left: Mobile menu + plush moon logo */}
@@ -87,7 +89,7 @@ export function Navbar() {
               aria-expanded={menuOpen}
               whileTap={reduced ? undefined : { scaleX: 1.12, scaleY: 0.88 }}
               transition={springJelly}
-              className="tap-control inline-flex h-11 w-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-line bg-surface text-ink hover:bg-line lg:hidden"
+              className="tap-control inline-flex h-11 w-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-line bg-surface-elevated text-ink hover:bg-surface lg:hidden"
             >
               <Menu className="h-5 w-5" aria-hidden="true" strokeWidth={2.1} />
             </motion.button>
@@ -95,7 +97,7 @@ export function Navbar() {
             <Link
               href="/"
               aria-current={pathname === "/" ? "page" : undefined}
-              className="group inline-flex min-h-11 shrink-0 items-center gap-2.5 rounded-full pr-2"
+              className="group inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full pr-1.5 sm:gap-2.5"
             >
               <motion.span
                 key={pathname}
@@ -104,18 +106,23 @@ export function Navbar() {
                 transition={springJelly}
                 className="animate-moon-sway inline-flex"
               >
-                <MoonLogoMark variant="crescent" />
+                <MoonLogoMark variant="crescent" className="h-9 w-9 sm:h-10 sm:w-10" />
               </motion.span>
-              <span className="hidden font-display text-lg font-medium tracking-[-0.015em] whitespace-nowrap text-ink min-[380px]:inline">
+              <span
+                className={cn(
+                  "font-display text-lg font-medium tracking-[-0.015em] whitespace-nowrap text-ink",
+                  hideBottomBar && "hidden min-[380px]:inline",
+                )}
+              >
                 {shopConfig.name}
               </span>
             </Link>
           </div>
 
-          {/* Center: Minimal 3-link pill rail with squishy gliding indicator */}
+          {/* Center: Minimal desktop 3-link pill rail */}
           <nav
             aria-label="Main navigation"
-            className="hidden items-center gap-1 rounded-full bg-surface/80 p-1 lg:flex"
+            className="hidden items-center gap-1 rounded-full bg-surface/85 p-1 lg:flex"
           >
             {primaryLinks.map((link) => {
               const active = isActive(link.href);
@@ -134,7 +141,7 @@ export function Navbar() {
                       layoutId="nav-active-pill"
                       transition={reduced ? { duration: 0 } : springJelly}
                       aria-hidden="true"
-                      className="toy-pill-dark absolute inset-0 rounded-full bg-button"
+                      className="ios-glass-pill absolute inset-0 rounded-full"
                     />
                   )}
                   <span className="relative z-10">{link.label}</span>
@@ -143,20 +150,22 @@ export function Navbar() {
             })}
           </nav>
 
-          {/* Right: Quiet minimal Search, Wishlist dot/icon, Basket Cart */}
+          {/* Right: Desktop Search/Wishlist/Cart; Mobile hides duplicate Search on Home (pill below) and hides Cart when bottom bar is shown */}
           <div className="flex shrink-0 items-center gap-1.5">
-            <SearchExpand
-              onSubmit={(query) => {
-                router.push(`/search?q=${encodeURIComponent(query)}`);
-              }}
-            />
+            <div className={pathname === "/" ? "hidden lg:flex" : "flex"}>
+              <SearchExpand
+                onSubmit={(query) => {
+                  router.push(`/search?q=${encodeURIComponent(query)}`);
+                }}
+              />
+            </div>
 
             <Link
               href="/wishlist"
               aria-current={isActive("/wishlist") ? "page" : undefined}
               aria-label={`Wishlist, ${wishlist.length} saved items`}
               className={cn(
-                "tap-control relative hidden h-11 w-11 min-w-11 shrink-0 items-center justify-center rounded-full border border-line bg-surface-elevated text-ink hover:bg-surface sm:inline-flex",
+                "tap-control relative hidden h-11 w-11 min-w-11 shrink-0 items-center justify-center rounded-full border border-line bg-surface-elevated text-ink hover:bg-surface lg:inline-flex",
                 isActive("/wishlist") && "border-button bg-surface text-button",
               )}
             >
@@ -176,7 +185,10 @@ export function Navbar() {
               aria-label={`Open cart, ${cartCount} items`}
               whileTap={reduced ? undefined : { scaleX: 1.09, scaleY: 0.9 }}
               transition={springJelly}
-              className="tap-control toy-pill-dark relative inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-button px-3 text-ui font-semibold whitespace-nowrap text-button-text hover:bg-button-hover sm:px-4"
+              className={cn(
+                "tap-control ios-glass-pill relative min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full px-2.5 text-ui font-semibold whitespace-nowrap text-button-text hover:bg-button-hover sm:gap-2 sm:px-4",
+                hideBottomBar ? "inline-flex" : "hidden lg:inline-flex",
+              )}
             >
               <span
                 key={basketBounceKey}
@@ -200,6 +212,19 @@ export function Navbar() {
             </motion.button>
           </div>
         </div>
+
+        {/* Mobile app-style quick search pill (Flipkart/Amazon mobile feel) on Home only */}
+        {pathname === "/" && (
+          <div className="mx-auto mt-2 max-w-[32rem] lg:hidden">
+            <Link
+              href="/search"
+              className="ios-glass flex min-h-11 items-center gap-2.5 rounded-full px-4 text-ui text-ink-secondary hover:border-line-strong"
+            >
+              <Search className="h-5 w-5 shrink-0 text-button" aria-hidden="true" strokeWidth={2.1} />
+              <span className="truncate">Search blankets, caps, gifts...</span>
+            </Link>
+          </div>
+        )}
       </header>
 
       {/* Mobile Menu Drawer */}

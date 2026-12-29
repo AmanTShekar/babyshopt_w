@@ -4,6 +4,7 @@ import { Fredoka, Nunito } from "next/font/google";
 import { MotionProvider } from "@/components/motion-provider";
 import { ShopProvider } from "@/components/shop-provider";
 import { Navbar } from "@/components/layout/navbar";
+import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
 import { Footer } from "@/components/layout/footer";
 import { CartDrawer } from "@/components/layout/cart-drawer";
 import { shopConfig } from "@/config/shop";
@@ -62,6 +63,10 @@ export default function RootLayout({
             </Suspense>
             <div className="flex flex-1 flex-col">{children}</div>
             <Footer />
+            <div className="h-20 bg-night lg:hidden" aria-hidden="true" />
+            <Suspense fallback={null}>
+              <MobileTabBar />
+            </Suspense>
             <CartDrawer />
           </ShopProvider>
         </MotionProvider>

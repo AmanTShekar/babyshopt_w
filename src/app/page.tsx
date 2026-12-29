@@ -28,17 +28,17 @@ export default function HomePage() {
   return (
     <main id="main-content" className="fabric-grain relative flex flex-col">
       {/* 1. Hero (100svh min, photo-first on phone without scrolling, arched window right on desktop) */}
-      <section className="relative flex min-h-[calc(100svh-4.75rem)] flex-col justify-center overflow-hidden py-5 sm:py-10 lg:py-12">
+      <section className="relative flex min-h-[calc(100svh-7.5rem)] flex-col justify-center overflow-hidden py-2 pb-22 sm:py-10 sm:pb-24 lg:min-h-[calc(100svh-4.75rem)] lg:py-12">
         <HeroClouds />
 
-        <div className="container-nest relative z-10 grid grid-cols-1 items-center gap-5 sm:gap-8 lg:grid-cols-12 lg:gap-10">
+        <div className="container-nest relative z-10 grid grid-cols-1 items-center gap-3 sm:gap-8 lg:grid-cols-12 lg:gap-10">
           {/* Phone: arched photo first. Desktop: right column */}
           <div className="order-1 lg:order-2 lg:col-span-5">
             <HeroArchPhoto />
           </div>
 
           {/* Phone: headline & button directly under photo. Desktop: left with stitched thread */}
-          <div className="order-2 flex flex-col items-center gap-3 text-center sm:gap-5 lg:order-1 lg:col-span-7 lg:items-start lg:text-left">
+          <div className="order-2 flex flex-col items-center gap-2 text-center sm:gap-5 lg:order-1 lg:col-span-7 lg:items-start lg:text-left">
             <p className="inline-flex items-center gap-2 text-ui font-semibold text-ink-secondary">
               <BabyRattleIcon className="h-5 w-5 shrink-0" />
               <span className="sm:hidden">Growing up, one stitch at a time</span>
@@ -47,7 +47,7 @@ export default function HomePage() {
               </span>
             </p>
 
-            <h1 className="font-display text-[2.15rem] font-semibold leading-[1.06] text-ink sm:text-4xl">
+            <h1 className="font-display text-[1.8rem] font-semibold leading-[1.05] text-ink min-[390px]:text-[2.15rem] sm:text-4xl">
               {shopConfig.tagline}
             </h1>
 
@@ -56,10 +56,15 @@ export default function HomePage() {
               light, honest product details, and zero clutter.
             </p>
 
-            <div className="flex flex-col items-center gap-2 pt-1 lg:items-start">
-              <div className="flex flex-wrap items-center justify-center gap-3 lg:justify-start">
+            <div className="flex flex-col items-center gap-2 pt-0.5 sm:pt-1 lg:items-start">
+              <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 lg:justify-start">
                 <HeroMagneticCta />
-                <ButtonLink href="/directions" variant="secondary" size="lg">
+                <ButtonLink
+                  href="/directions"
+                  variant="secondary"
+                  size="md"
+                  className="sm:min-h-14 sm:px-7 sm:text-base"
+                >
                   Compare styles
                 </ButtonLink>
               </div>

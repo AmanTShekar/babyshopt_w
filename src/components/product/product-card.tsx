@@ -99,12 +99,21 @@ export function ProductCard({
   return (
     <article
       className={cn(
-        "product-card-lift group flex h-full min-w-0 flex-col rounded-[var(--radius-card)] border border-line bg-surface-elevated",
-        compactMobile ? "p-2.5 sm:p-3.5" : "p-3 sm:p-4",
+        "product-card-lift group flex h-full min-w-0 flex-col border border-line bg-surface-elevated",
+        compactMobile
+          ? "rounded-[var(--radius-control)] p-2 sm:rounded-[var(--radius-card)] sm:p-3.5"
+          : "rounded-[var(--radius-card)] p-3 sm:p-4",
         className,
       )}
     >
-      <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[var(--radius-control)] border border-line/70 bg-surface">
+      <div
+        className={cn(
+          "relative aspect-[4/5] w-full overflow-hidden border border-line/60 bg-surface",
+          compactMobile
+            ? "rounded-[calc(var(--radius-control)-4px)] sm:rounded-[var(--radius-control)]"
+            : "rounded-[var(--radius-control)]",
+        )}
+      >
         <Link
           href={targetHref}
           aria-label={`View ${product.name}`}
@@ -117,12 +126,12 @@ export function ProductCard({
           product={product}
           className={cn(
             "absolute z-10",
-            compactMobile ? "top-2 right-2" : "top-3 right-3",
+            compactMobile ? "top-1.5 right-1.5" : "top-3 right-3",
           )}
         />
       </div>
 
-      <div className={cn("flex flex-1 flex-col pt-3", compactMobile ? "gap-2" : "gap-3 pt-4")}>
+      <div className={cn("flex flex-1 flex-col", compactMobile ? "gap-1.5 pt-2.5 sm:gap-2 sm:pt-3" : "gap-3 pt-4")}>
         <div className="flex flex-col gap-0.5">
           <p className="truncate text-ui text-ink-secondary">{product.ageLabel}</p>
 
@@ -133,9 +142,9 @@ export function ProductCard({
           </h3>
         </div>
 
-        <div className="mt-auto flex flex-col gap-2.5 pt-1">
+        <div className={cn("mt-auto flex flex-col pt-1", compactMobile ? "gap-2" : "gap-2.5")}>
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <p className="font-sans text-base font-bold text-ink tabular-nums">
+            <p className="font-sans text-base font-bold text-ink tabular-nums sm:text-lg">
               {formatPrice(product.price)}
             </p>
             {product.stockNote && (

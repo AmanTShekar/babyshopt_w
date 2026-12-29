@@ -2,11 +2,11 @@
 
 import type { ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { transitionStandard } from "@/lib/motion-tokens";
 
 /**
- * Soft baby-calm page swap transition rendered via src/app/template.tsx.
- * Starts visibly readable (opacity 0.86) so SSR content never appears blank.
+ * Lightweight GPU-only page-swap transition (transform + opacity only).
+ * Persistent Navbar, MobileTabBar, CartDrawer, and Footer stay mounted inside layout.tsx,
+ * so only the changing route content animates — keeping CPU usage low on phones.
  */
 export function PageTransition({ children }: { children: ReactNode }) {
   const reduced = useReducedMotion();
@@ -17,10 +17,10 @@ export function PageTransition({ children }: { children: ReactNode }) {
 
   return (
     <motion.div
-      initial={{ opacity: 0.86, y: 10, scale: 0.994 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={transitionStandard}
-      className="flex flex-1 flex-col"
+      initial={{ opacity: 0.9, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+      className="flex flex-1 flex-col will-change-[transform,opacity]"
     >
       {children}
     </motion.div>

@@ -211,9 +211,9 @@ export default async function ProductPage({
         <RecentlyViewedStrip currentId={product.id} />
       </div>
 
-      {/* Calm sticky mobile add-to-cart bar (< lg only) */}
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface-elevated/96 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-tinted-lg backdrop-blur-md lg:hidden">
-        <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
+      {/* Calm floating iOS-glass mobile add-to-cart bar (< lg only) */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex justify-center px-3 pb-[max(0.65rem,env(safe-area-inset-bottom))] lg:hidden">
+        <div className="ios-glass pointer-events-auto flex w-full max-w-md items-center justify-between gap-3 rounded-full py-2 pl-4 pr-2">
           <div className="min-w-0">
             <p className="truncate font-display text-ui font-medium text-ink">
               {product.name}
@@ -222,7 +222,7 @@ export default async function ProductPage({
               {formatPrice(product.price)}
             </p>
           </div>
-          <div className="w-36 shrink-0 sm:w-44">
+          <div className="w-32 shrink-0 sm:w-40">
             <AddToCartButton product={product} size="sm" compactMobile />
           </div>
         </div>

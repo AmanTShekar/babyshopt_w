@@ -31,7 +31,7 @@ export default function WishlistPage() {
             action={<ButtonLink href="/shop">Browse shop</ButtonLink>}
           />
         ) : (
-          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
             {wishlistProducts.map((product) => (
               <article
                 key={product.id}

@@ -24,7 +24,7 @@ export function HeroArchPhoto() {
       initial={reduced ? { opacity: 1 } : { opacity: 0.9, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={reduced ? { duration: 0 } : transitionReveal}
-      className="relative mx-auto w-full max-w-[13rem] min-[390px]:max-w-[15rem] sm:max-w-[19rem] lg:max-w-[24.5rem]"
+      className="relative mx-auto w-full max-w-[9.25rem] min-[390px]:max-w-[13.5rem] sm:max-w-[19rem] lg:max-w-[24.5rem]"
     >
       {/* Subtle tiny stitched stars around the nursery window */}
       <StarStitchSvg className="pointer-events-none absolute -top-3 -left-3 hidden h-6 w-6 lg:block" />
@@ -65,7 +65,11 @@ export function HeroClouds() {
 export function HeroMagneticCta() {
   return (
     <MagneticButton>
-      <ButtonLink href="#shop-by-age" size="lg">
+      <ButtonLink
+        href="#shop-by-age"
+        size="md"
+        className="sm:min-h-14 sm:px-7 sm:text-base"
+      >
         <span>Shop by age</span>
         <ArrowRight className="h-5 w-5 shrink-0" aria-hidden="true" />
       </ButtonLink>
