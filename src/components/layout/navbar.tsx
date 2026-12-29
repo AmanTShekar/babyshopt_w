@@ -1,16 +1,21 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react";
 import { Heart, Menu, Search, ShoppingBasket, X } from "lucide-react";
 import { shopConfig } from "@/config/shop";
 import { categories } from "@/data/catalog";
 import { useShop } from "@/components/shop-provider";
 import { RollingNumber } from "@/components/motion/feedback";
 import { MoonLogoMark } from "@/components/brand/logo-marks";
-import { springGlide, springJelly, transitionExitQuick } from "@/lib/motion-tokens";
+import {
+  springGlide,
+  springJelly,
+  springLiquid,
+  transitionExitQuick,
+} from "@/lib/motion-tokens";
 import { cn } from "@/lib/cn";
 
 const primaryLinks = [
@@ -36,6 +41,11 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [navQuery, setNavQuery] = useState("");
+  const [searchFocused, setSearchFocused] = useState(false);
+  const desktopInputRef = useRef<HTMLInputElement | null>(null);
+
+  const searchExpanded = searchFocused || navQuery.length > 0;
+  const liquidTransition = reduced ? { duration: 0 } : springLiquid;
 
   // On routes where MobileTabBar hides (checkout & product detail), keep Cart visible top-right on phones
   const hideBottomBar =
@@ -44,7 +54,19 @@ export function Navbar() {
   function handleSearchSubmit(e: React.FormEvent) {
     e.preventDefault();
     const cleaned = navQuery.trim();
-    router.push(cleaned ? `/search?q=${encodeURIComponent(cleaned)}` : "/search");
+    if (!cleaned) {
+      desktopInputRef.current?.focus();
+      if (window.innerWidth < 1024) router.push("/search");
+      return;
+    }
+    router.push(`/search?q=${encodeURIComponent(cleaned)}`);
+  }
+
+  function handleDesktopSearchKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === "Escape") {
+      setSearchFocused(false);
+      desktopInputRef.current?.blur();
+    }
   }
 
   useEffect(() => {
@@ -80,12 +102,13 @@ export function Navbar() {
   return (
     <>
       <header className="sticky top-0 z-30 w-full px-3 pt-2 pb-1 sm:px-5 lg:pt-3">
-        <div
-          className={cn(
-            "ios-glass mx-auto flex h-14 max-w-[70rem] items-center justify-between gap-1.5 rounded-full px-1.5 transition-[background-color,border-color] duration-[var(--duration-ui)] ease-[var(--ease-soft)] sm:h-16 sm:gap-2.5 sm:px-3",
-            scrolled && "border-line-strong/80",
-          )}
-        >
+        <LayoutGroup id="navbar-liquid">
+          <div
+            className={cn(
+              "ios-glass mx-auto flex h-14 max-w-[70rem] items-center justify-between gap-1.5 rounded-full px-1.5 transition-[background-color,border-color] duration-[var(--duration-ui)] ease-[var(--ease-soft)] sm:h-16 sm:gap-2.5 sm:px-3",
+              scrolled && "border-line-strong/80",
+            )}
+          >
           {/* Left: Mobile menu + plush moon logo */}
           <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
             <motion.button
@@ -120,70 +143,130 @@ export function Navbar() {
             </Link>
           </div>
 
-          {/* Center: Minimal desktop 3-link pill rail */}
-          <nav
+          {/* Center: Minimal desktop 3-link pill rail (glides smoothly like liquid when search opens) */}
+          <motion.nav
+            layout="position"
+            transition={liquidTransition}
+            animate={
+              reduced
+                ? undefined
+                : { opacity: searchExpanded ? 0.88 : 1 }
+            }
             aria-label="Main navigation"
-            className="hidden items-center gap-1 rounded-full bg-surface/85 p-1 lg:flex"
+            className={cn(
+              "hidden items-center gap-1 rounded-full bg-surface/85 p-1 lg:flex",
+              searchExpanded && "gap-0.5",
+            )}
           >
-            {primaryLinks.map((link) => {
+            {primaryLinks.map((link, idx) => {
               const active = isActive(link.href);
               return (
-                <Link
+                <motion.div
                   key={link.href}
-                  href={link.href}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "tap-control relative inline-flex min-h-11 items-center rounded-full px-5 text-ui font-semibold whitespace-nowrap transition-colors",
-                    active ? "text-button-text" : "text-ink hover:text-button",
-                  )}
+                  layout="position"
+                  transition={liquidTransition}
+                  animate={
+                    reduced
+                      ? undefined
+                      : searchExpanded
+                        ? { x: -(idx + 1) * 1.5 }
+                        : { x: 0 }
+                  }
                 >
-                  {active && (
-                    <motion.span
-                      layoutId="nav-active-pill"
-                      transition={reduced ? { duration: 0 } : springJelly}
-                      aria-hidden="true"
-                      className="ios-glass-pill absolute inset-0 rounded-full"
-                    />
-                  )}
-                  <span className="relative z-10">{link.label}</span>
-                </Link>
+                  <Link
+                    href={link.href}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "tap-control relative inline-flex min-h-11 items-center rounded-full text-ui font-semibold whitespace-nowrap transition-colors",
+                      searchExpanded ? "px-4" : "px-5",
+                      active ? "text-button-text" : "text-ink hover:text-button",
+                    )}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="nav-active-pill"
+                        transition={liquidTransition}
+                        aria-hidden="true"
+                        className="ios-glass-pill absolute inset-0 rounded-full"
+                      />
+                    )}
+                    <span className="relative z-10">{link.label}</span>
+                  </Link>
+                </motion.div>
               );
             })}
-          </nav>
+          </motion.nav>
 
-          {/* Right: Always-visible desktop search + Wishlist + Cart (mobile shows search bar directly below) */}
+          {/* Right: Always-visible desktop search (expands smoothly like liquid on focus) + Wishlist + Cart */}
           <div className="flex shrink-0 items-center gap-1.5">
-            <form
+            <motion.form
+              layout
+              transition={liquidTransition}
+              style={{ borderRadius: 9999 }}
               role="search"
               onSubmit={handleSearchSubmit}
-              className="hidden min-h-11 w-48 items-center rounded-full border border-line bg-surface-elevated px-1 transition-colors focus-within:border-button focus-within:outline-[3px] focus-within:outline-[var(--focus-ring-color)] focus-within:outline-offset-[3px] lg:flex xl:w-60"
+              onClick={() => desktopInputRef.current?.focus()}
+              className={cn(
+                "hidden min-h-11 cursor-text items-center overflow-hidden border bg-surface-elevated px-1 transition-[border-color,box-shadow] duration-[var(--duration-ui)] ease-[var(--ease-soft)] focus-within:border-button focus-within:outline-[3px] focus-within:outline-[var(--focus-ring-color)] focus-within:outline-offset-[3px] lg:flex",
+                searchExpanded
+                  ? "w-64 border-button/70 shadow-tinted-soft xl:w-80"
+                  : "w-44 border-line xl:w-52",
+              )}
             >
-              <button
+              <motion.button
+                layout="position"
+                transition={liquidTransition}
                 type="submit"
                 aria-label="Search products"
+                onClick={(e) => {
+                  if (!navQuery.trim()) {
+                    e.preventDefault();
+                    desktopInputRef.current?.focus();
+                  }
+                }}
                 className="tap-control inline-flex h-11 w-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-button hover:bg-surface"
               >
                 <Search className="h-5 w-5" aria-hidden="true" strokeWidth={2.1} />
-              </button>
-              <input
+              </motion.button>
+              <motion.input
+                layout="position"
+                transition={liquidTransition}
+                ref={desktopInputRef}
                 type="search"
                 value={navQuery}
+                onFocus={() => setSearchFocused(true)}
+                onBlur={() => setSearchFocused(false)}
+                onKeyDown={handleDesktopSearchKeyDown}
                 onChange={(e) => setNavQuery(e.target.value)}
-                placeholder="Search items..."
+                placeholder={
+                  searchExpanded ? "Search blankets, caps, gifts..." : "Search items..."
+                }
                 aria-label="Search items"
                 className="min-h-10 w-full min-w-0 bg-transparent pr-2 text-ui text-ink placeholder:text-ink-secondary focus:outline-none [&::-webkit-search-cancel-button]:hidden"
               />
-              {navQuery.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setNavQuery("")}
-                  aria-label="Clear search"
-                  className="tap-control inline-flex h-11 w-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-secondary hover:bg-surface hover:text-ink"
-                >
-                  <X className="h-4 w-4" aria-hidden="true" strokeWidth={2.2} />
-                </button>
-              )}
-            </form>
+              <AnimatePresence initial={false}>
+                {navQuery.length > 0 && (
+                  <motion.button
+                    key="desktop-clear"
+                    layout="position"
+                    type="button"
+                    initial={reduced ? { opacity: 1 } : { opacity: 0, scale: 0.75 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.75 }}
+                    transition={reduced ? { duration: 0 } : { duration: 0.14 }}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => {
+                      setNavQuery("");
+                      desktopInputRef.current?.focus();
+                    }}
+                    aria-label="Clear search"
+                    className="tap-control inline-flex h-11 w-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-secondary hover:bg-surface hover:text-ink"
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" strokeWidth={2.2} />
+                  </motion.button>
+                )}
+              </AnimatePresence>
+            </motion.form>
 
             <Link
               href="/wishlist"
@@ -237,6 +320,7 @@ export function Navbar() {
             </motion.button>
           </div>
         </div>
+        </LayoutGroup>
 
         {/* Mobile & tablet always-visible search bar (hidden only on /search so we never stack two identical inputs) */}
         {pathname !== "/search" && (

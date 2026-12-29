@@ -42,6 +42,14 @@ export const springJelly: Transition = {
   mass: 0.82,
 };
 
+/** Smooth liquid-glide spring for expanding pills and shifting nav items. */
+export const springLiquid: Transition = {
+  type: "spring",
+  stiffness: 250,
+  damping: 24,
+  mass: 0.92,
+};
+
 /** Safe tween transition for 3–4 keyframe squash-and-stretch jelly pops. */
 export const transitionJellyPop: Transition = {
   type: "tween",
