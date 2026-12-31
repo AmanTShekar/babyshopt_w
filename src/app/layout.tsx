@@ -6,7 +6,7 @@ import { ShopProvider } from "@/components/shop-provider";
 import { Navbar } from "@/components/layout/navbar";
 import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
 import { Footer } from "@/components/layout/footer";
-import { CartDrawer } from "@/components/layout/cart-drawer";
+import { CartDrawerLazy } from "@/components/layout/cart-drawer-lazy";
 import { shopConfig } from "@/config/shop";
 import "./globals.css";
 
@@ -67,7 +67,7 @@ export default function RootLayout({
             <Suspense fallback={null}>
               <MobileTabBar />
             </Suspense>
-            <CartDrawer />
+            <CartDrawerLazy />
           </ShopProvider>
         </MotionProvider>
       </body>

@@ -1,16 +1,27 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import { Expand } from "lucide-react";
 import type { Product } from "@/data/catalog";
 import { ProductPlaceholder } from "@/components/product/product-placeholder";
-import { ZoomGallery } from "@/components/motion/overlays";
 import { cn } from "@/lib/cn";
+
+const LazyZoomGallery = dynamic(
+  () => import("@/components/motion/overlays").then((m) => m.ZoomGallery),
+  { ssr: false },
+);
 
 export function ProductGallery({ product }: { product: Product }) {
   const [active, setActive] = useState(0);
   const [open, setOpen] = useState(false);
+  const [everOpened, setEverOpened] = useState(false);
+
+  function openGallery() {
+    setEverOpened(true);
+    setOpen(true);
+  }
 
   const slides = product.images.map((img, idx) => ({
     src: img.src,
@@ -34,7 +45,7 @@ export function ProductGallery({ product }: { product: Product }) {
       <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface-elevated shadow-tinted-soft">
         <button
           type="button"
-          onClick={() => setOpen(true)}
+          onClick={openGallery}
           aria-label={`Zoom photo ${active + 1} of ${product.images.length}`}
           className="group relative block h-full w-full cursor-zoom-in"
         >
@@ -106,13 +117,15 @@ export function ProductGallery({ product }: { product: Product }) {
         ))}
       </div>
 
-      <ZoomGallery
-        open={open}
-        slides={slides}
-        index={active}
-        onIndexChange={setActive}
-        onClose={() => setOpen(false)}
-      />
+      {everOpened && (
+        <LazyZoomGallery
+          open={open}
+          slides={slides}
+          index={active}
+          onIndexChange={setActive}
+          onClose={() => setOpen(false)}
+        />
+      )}
     </div>
   );
 }

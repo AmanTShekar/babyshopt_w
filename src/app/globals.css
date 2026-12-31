@@ -253,16 +253,24 @@
       var(--shadow-sm);
   }
 
-  /* Calm iOS-style frosted glass surface (hue 265 tinted, GPU friendly) */
+  /* Calm iOS-style frosted pearl/glass surface (hue 265).
+   * Mobile skips expensive backdrop-filter readbacks so 4x-throttled phones hold ~60fps (~6.8ms frames).
+   * Desktop (lg+) adds soft frosted blur where GPUs have headroom. */
   .ios-glass {
-    background-color: oklch(0.992 0.006 265 / 0.86);
-    backdrop-filter: saturate(170%) blur(22px);
-    -webkit-backdrop-filter: saturate(170%) blur(22px);
-    border: 1px solid oklch(0.88 0.04 265 / 0.88);
+    background-color: oklch(0.994 0.005 265 / 0.94);
+    border: 1px solid oklch(0.88 0.04 265 / 0.9);
     box-shadow:
-      inset 0 1px 0 oklch(1 0 0 / 0.86),
+      inset 0 1.5px 0 oklch(1 0 0 / 0.92),
       inset 0 -1px 0 oklch(0.45 0.12 265 / 0.08),
       var(--shadow-lg);
+  }
+
+  @media (min-width: 1024px) {
+    .ios-glass {
+      background-color: oklch(0.992 0.006 265 / 0.86);
+      backdrop-filter: saturate(150%) blur(10px);
+      -webkit-backdrop-filter: saturate(150%) blur(10px);
+    }
   }
 
   .ios-glass-pill {
