@@ -2,37 +2,47 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ShoppingBasket } from "lucide-react";
-import type { Product } from "@/data/catalog";
+import { getProductById } from "@/data/catalog";
 import { LiquidHeart } from "@/components/motion/feedback";
 import { ProgressButton, type ProgressButtonStatus } from "@/components/motion/controls";
 import { useShop } from "@/components/shop-provider";
 
 export interface WishlistButtonProps {
-  product: Product;
+  productId: string;
+  productName: string;
   className?: string;
 }
 
-export function WishlistButton({ product, className }: WishlistButtonProps) {
+export function WishlistButton({
+  productId,
+  productName,
+  className,
+}: WishlistButtonProps) {
   const { isSaved, toggleWishlist } = useShop();
   return (
     <LiquidHeart
-      saved={isSaved(product.id)}
-      onToggle={() => toggleWishlist(product)}
-      productName={product.name}
+      saved={isSaved(productId)}
+      onToggle={() => {
+        const product = getProductById(productId);
+        if (product) toggleWishlist(product);
+      }}
+      productName={productName}
       className={className}
     />
   );
 }
 
 export interface AddToCartButtonProps {
-  product: Product;
+  productId: string;
+  productName: string;
   className?: string;
   size?: "sm" | "md" | "lg";
   compactMobile?: boolean;
 }
 
 export function AddToCartButton({
-  product,
+  productId,
+  productName,
   className,
   size = "md",
   compactMobile = false,
@@ -50,6 +60,8 @@ export function AddToCartButton({
 
   function handleAdd() {
     if (status === "loading") return;
+    const product = getProductById(productId);
+    if (!product) return;
     addToCart(product, wrapperRef.current);
     setStatus("success");
     if (timerRef.current) clearTimeout(timerRef.current);
@@ -75,13 +87,13 @@ export function AddToCartButton({
         onClick={handleAdd}
         ariaLabel={
           status === "success"
-            ? `${product.name} added to cart`
-            : `Add ${product.name} to cart`
+            ? `${productName} added to cart`
+            : `Add ${productName} to cart`
         }
         className={compactMobile ? "min-w-0 px-2.5 sm:px-5" : className}
       />
       <span className="sr-only" aria-live="polite">
-        {status === "success" ? `${product.name} added to cart.` : ""}
+        {status === "success" ? `${productName} added to cart.` : ""}
       </span>
     </div>
   );

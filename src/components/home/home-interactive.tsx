@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { motion, useReducedMotion } from "motion/react";
+import { m, useReducedMotion } from "motion/react";
 import { ArrowRight } from "lucide-react";
 import { ageGroups, products, type AgeGroupId } from "@/data/catalog";
 import { ProductCard } from "@/components/product/product-card";
@@ -13,19 +13,12 @@ import {
   StarStitchSvg,
   StitchedRulerLineSvg,
 } from "@/components/brand/baby-svgs";
-import { springLiquid, transitionReveal } from "@/lib/motion-tokens";
+import { springLiquid } from "@/lib/motion-tokens";
 import { cn } from "@/lib/cn";
 
 export function HeroArchPhoto() {
-  const reduced = useReducedMotion();
-
   return (
-    <motion.div
-      initial={reduced ? { opacity: 1 } : { opacity: 0.9, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={reduced ? { duration: 0 } : transitionReveal}
-      className="relative mx-auto w-full max-w-[9.25rem] min-[390px]:max-w-[13.5rem] sm:max-w-[19rem] lg:max-w-[24.5rem]"
-    >
+    <div className="relative mx-auto w-full max-w-[9.25rem] min-[390px]:max-w-[13.5rem] sm:max-w-[19rem] lg:max-w-[24.5rem]">
       {/* Subtle tiny stitched stars around the nursery window */}
       <StarStitchSvg className="animate-star-twinkle pointer-events-none absolute -top-3 -left-3 hidden h-6 w-6 lg:block" />
       <StarStitchSvg className="animate-star-twinkle pointer-events-none absolute -right-3 bottom-12 hidden h-5 w-5 lg:block [animation-delay:-2.4s]" />
@@ -37,13 +30,15 @@ export function HeroArchPhoto() {
             src="/products/hero-blanket.jpg"
             alt="Folded dusty periwinkle and cream knitted baby blanket beside a wooden teething ring"
             fill
-            priority
+            preload
+            loading="eager"
+            fetchPriority="high"
             sizes="(max-width: 639px) 240px, (max-width: 1023px) 304px, 392px"
             className="object-cover object-center"
           />
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }
 
@@ -132,7 +127,7 @@ export function GrowthChartAgePicker() {
                     )}
                   >
                     {selected && (
-                      <motion.span
+                      <m.span
                         layoutId="growth-chart-pill"
                         transition={reduced ? { duration: 0 } : springLiquid}
                         style={{ borderRadius: 9999 }}
@@ -148,7 +143,7 @@ export function GrowthChartAgePicker() {
           </div>
         </div>
 
-        <ButtonLink href={`/shop?age=${selectedAge}`} variant="secondary" size="sm">
+        <ButtonLink href={`/shop?age=${selectedAge}`} prefetch={false} variant="secondary" size="sm">
           <span>All {currentAge?.short}</span>
           <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
         </ButtonLink>
@@ -175,7 +170,7 @@ export function StitchDrawLine() {
       fill="none"
       aria-hidden="true"
     >
-      <motion.path
+      <m.path
         d="M4 9H596"
         stroke="currentColor"
         strokeWidth="2.5"

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { m, useReducedMotion } from "motion/react";
 import { LOADER_DELAY_MS } from "@/lib/motion-tokens";
 import { cn } from "@/lib/cn";
 
@@ -41,7 +41,7 @@ export function CribMobileLoader({
       aria-live="polite"
       className={cn("flex flex-col items-center justify-center gap-3 py-8 text-center", className)}
     >
-      <motion.button
+      <m.button
         type="button"
         onClick={() => setNudgeKey((k) => k + 1)}
         aria-label="Tap to gently swing the crib mobile"
@@ -128,7 +128,7 @@ export function CribMobileLoader({
             />
           </g>
         </svg>
-      </motion.button>
+      </m.button>
 
       <div className="flex items-center gap-2 font-display text-ui font-medium text-ink-secondary">
         <span>{label.replace(/\.+$/, "")}</span>

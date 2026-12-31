@@ -8,7 +8,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
-import { motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
+import { m, useMotionValue, useReducedMotion, useSpring } from "motion/react";
 import { Check, Lock } from "lucide-react";
 import {
   motionDuration,
@@ -99,7 +99,7 @@ export function ToggleSquash({
               : "border-line-strong bg-surface",
           )}
         >
-          <motion.span
+          <m.span
             layout
             transition={reduced ? { duration: 0 } : springPress}
             animate={
@@ -339,9 +339,9 @@ export function MagneticButton({
       onPointerLeave={handleLeave}
       className={cn("inline-flex", className)}
     >
-      <motion.div style={reduced ? undefined : { x, y }}>
+      <m.div style={reduced ? undefined : { x, y }}>
         {children}
-      </motion.div>
+      </m.div>
     </div>
   );
 }
@@ -437,7 +437,7 @@ export function TabPillGlide({
             )}
           >
             {selected && (
-              <motion.span
+              <m.span
                 layoutId={layoutId}
                 transition={reduced ? { duration: 0 } : springLiquid}
                 style={{ borderRadius: 9999 }}
@@ -514,7 +514,7 @@ export function ProgressButton({
         className,
       )}
     >
-      <motion.span
+      <m.span
         key={status}
         initial={{ opacity: 0.7, y: 3 }}
         animate={{ opacity: 1, y: 0 }}
@@ -547,7 +547,7 @@ export function ProgressButton({
             <span>{idleLabel}</span>
           </>
         )}
-      </motion.span>
+      </m.span>
     </button>
   );
 }

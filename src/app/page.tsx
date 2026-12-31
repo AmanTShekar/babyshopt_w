@@ -61,6 +61,7 @@ export default function HomePage() {
                 <HeroMagneticCta />
                 <ButtonLink
                   href="/directions"
+                  prefetch={false}
                   variant="secondary"
                   size="md"
                   className="sm:min-h-14 sm:px-7 sm:text-base"
@@ -113,7 +114,7 @@ export default function HomePage() {
                 Soft studio pieces shot in the same calm morning light.
               </p>
             </div>
-            <ButtonLink href="/shop" variant="secondary" size="sm">
+            <ButtonLink href="/shop" prefetch={false} variant="secondary" size="sm">
               <span>Shop all</span>
               <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
             </ButtonLink>
@@ -147,7 +148,7 @@ export default function HomePage() {
               all three photos.
             </p>
             <div className="flex flex-wrap items-center gap-4 pt-1">
-              <ButtonLink href="/shop/gifts" size="md">
+              <ButtonLink href="/shop/gifts" prefetch={false} size="md">
                 <span>Explore gift sets</span>
                 <ArrowRight className="h-5 w-5 shrink-0" aria-hidden="true" />
               </ButtonLink>
@@ -190,6 +191,7 @@ export default function HomePage() {
                 <Link
                   key={cat.slug}
                   href={`/shop/${cat.slug}`}
+                  prefetch={false}
                   className={`product-card-lift nursery-arch flex flex-col overflow-hidden border border-line p-2 pb-4 text-center ${bgClass}`}
                 >
                   <div className="nursery-arch relative aspect-[4/5] w-full overflow-hidden border border-line/70 bg-surface-elevated">
@@ -315,10 +317,10 @@ export default function HomePage() {
               <MessageCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
               <span>WhatsApp help</span>
             </a>
-            <ButtonLink href="/delivery" variant="secondary" size="md">
+            <ButtonLink href="/delivery" prefetch={false} variant="secondary" size="md">
               Delivery
             </ButtonLink>
-            <ButtonLink href="/returns" variant="soft" size="md">
+            <ButtonLink href="/returns" prefetch={false} variant="soft" size="md">
               Returns
             </ButtonLink>
           </div>

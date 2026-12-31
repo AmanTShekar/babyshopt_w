@@ -1,13 +1,16 @@
 /**
- * Tracks client-side route navigation direction and whether initial hydration finished.
- * Initial SSR and hydration always return { navigated: false, dir: 0 } so first paint / LCP
- * stays instant with zero cloud overlay and zero hydration mismatch.
+ * Tracks client-side route navigation direction and whether the initial route
+ * has already finished hydrating inside PageTransition itself.
+ * Only PageTransition calls markRouteMounted() in its own useEffect, making
+ * initial SSR/hydration 100% immune to React #418 races with Navbar/TabBar
+ * and avoiding usePathname() so static/partial prerendering stays instant.
  */
-let hasHydrated = false;
+let initialRouteMounted = false;
 let pendingDir: -1 | 0 | 1 = 0;
 
-export function markNavHydrated(): void {
-  hasHydrated = true;
+export function markRouteMounted(): void {
+  initialRouteMounted = true;
+  pendingDir = 0;
 }
 
 export function setTabDirection(dir: -1 | 0 | 1): void {
@@ -18,8 +21,8 @@ export function consumeRouteTransition(): {
   navigated: boolean;
   dir: -1 | 0 | 1;
 } {
-  if (!hasHydrated) return { navigated: false, dir: 0 };
-  const dir = pendingDir;
-  pendingDir = 0;
-  return { navigated: true, dir };
+  if (!initialRouteMounted) {
+    return { navigated: false, dir: 0 };
+  }
+  return { navigated: true, dir: pendingDir };
 }

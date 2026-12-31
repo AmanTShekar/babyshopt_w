@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { consumeRouteTransition } from "@/lib/tab-direction";
+import { useEffect, useState, type ReactNode } from "react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
+import { consumeRouteTransition, markRouteMounted } from "@/lib/tab-direction";
 import { getActiveDeviceTier } from "@/lib/device-tier";
 
 /**
@@ -18,6 +18,10 @@ export function PageTransition({ children }: { children: ReactNode }) {
   const [showClouds, setShowClouds] = useState(
     () => transition.navigated && tier !== "lite",
   );
+
+  useEffect(() => {
+    markRouteMounted();
+  }, []);
 
   if (reduced || tier === "lite") {
     return <>{children}</>;
@@ -38,7 +42,7 @@ export function PageTransition({ children }: { children: ReactNode }) {
 
   return (
     <div className="relative flex flex-1 flex-col overflow-x-clip">
-      <motion.div
+      <m.div
         initial={initial}
         animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
         transition={
@@ -49,11 +53,11 @@ export function PageTransition({ children }: { children: ReactNode }) {
         className="flex flex-1 flex-col"
       >
         {children}
-      </motion.div>
+      </m.div>
 
       <AnimatePresence>
         {showClouds && (
-          <motion.div
+          <m.div
             key="baby-cloud-pass"
             aria-hidden="true"
             initial={{ opacity: 0 }}
@@ -64,7 +68,7 @@ export function PageTransition({ children }: { children: ReactNode }) {
             className="pointer-events-none fixed inset-0 z-20 overflow-hidden"
           >
             {/* Soft upper drifting baby cloud (uses layered SVG path instead of expensive filter: drop-shadow) */}
-            <motion.svg
+            <m.svg
               viewBox="0 0 420 158"
               fill="none"
               initial={{ x: cloudFrom, y: -6, scale: 0.96 }}
@@ -84,10 +88,10 @@ export function PageTransition({ children }: { children: ReactNode }) {
               />
               <circle cx="152" cy="68" r="3.5" fill="oklch(0.68 0.11 265 / 0.62)" />
               <circle cx="290" cy="82" r="2.8" fill="oklch(0.68 0.11 265 / 0.56)" />
-            </motion.svg>
+            </m.svg>
 
             {/* Softer lower trailing cloud wisp */}
-            <motion.svg
+            <m.svg
               viewBox="0 0 360 124"
               fill="none"
               initial={{ x: dir === -1 ? "110%" : "-28%", y: 10 }}
@@ -107,8 +111,8 @@ export function PageTransition({ children }: { children: ReactNode }) {
                 strokeWidth="1.8"
                 strokeLinecap="round"
               />
-            </motion.svg>
-          </motion.div>
+            </m.svg>
+          </m.div>
         )}
       </AnimatePresence>
     </div>

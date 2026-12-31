@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion } from "motion/react";
+import { m } from "motion/react";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
@@ -324,7 +324,7 @@ export function MotionSampleDemo() {
           { label: "Reveal slide", meta: "480ms ease-soft" },
           { label: "Card lift", meta: "Hover on desktop" },
         ].map((item, index) => (
-          <motion.div
+          <m.div
             key={`${item.label}-${pulseKey}`}
             initial={{ opacity: 0.72, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -339,7 +339,7 @@ export function MotionSampleDemo() {
               {item.label}
             </p>
             <p className="text-ui text-ink-secondary">{item.meta}</p>
-          </motion.div>
+          </m.div>
         ))}
       </div>
     </div>

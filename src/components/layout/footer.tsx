@@ -54,6 +54,7 @@ export function Footer() {
                   <li key={cat.slug}>
                     <Link
                       href={`/shop/${cat.slug}`}
+                      prefetch={false}
                       className="inline-flex min-h-11 items-center text-ui text-night-muted hover:text-night-text hover:underline underline-offset-4"
                     >
                       {cat.name}

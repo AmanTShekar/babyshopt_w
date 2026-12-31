@@ -3,14 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, LayoutGroup, m, useReducedMotion } from "motion/react";
 import { Heart, Menu, Search, ShoppingBasket, X } from "lucide-react";
 import { shopConfig } from "@/config/shop";
 import { categories } from "@/data/catalog";
 import { useShop } from "@/components/shop-provider";
 import { RollingNumber } from "@/components/motion/feedback";
 import { MoonLogoMark } from "@/components/brand/logo-marks";
-import { markNavHydrated, setTabDirection } from "@/lib/tab-direction";
+import { setTabDirection } from "@/lib/tab-direction";
 import { useIsLiteTier } from "@/lib/device-tier";
 import {
   springJelly,
@@ -49,6 +49,13 @@ export function Navbar() {
   const desktopInputRef = useRef<HTMLInputElement | null>(null);
   const mobileInputRef = useRef<HTMLInputElement | null>(null);
   const mobileTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const searchBlurTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (searchBlurTimerRef.current) clearTimeout(searchBlurTimerRef.current);
+    };
+  }, []);
 
   const searchExpanded = searchFocused || navQuery.length > 0;
   const liquidTransition = reduced ? { duration: 0 } : springLiquid;
@@ -56,10 +63,6 @@ export function Navbar() {
   // On routes where MobileTabBar hides (checkout & product detail), keep Cart visible top-right on phones
   const hideBottomBar =
     pathname.startsWith("/checkout") || pathname.startsWith("/products/");
-
-  useEffect(() => {
-    markNavHydrated();
-  }, []);
 
   useEffect(() => {
     if (!mobileSearchOpen) return;
@@ -100,6 +103,7 @@ export function Navbar() {
 
   function handleDesktopSearchKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
     if (e.key === "Escape") {
+      if (searchBlurTimerRef.current) clearTimeout(searchBlurTimerRef.current);
       setSearchFocused(false);
       desktopInputRef.current?.blur();
     }
@@ -147,7 +151,7 @@ export function Navbar() {
           >
           {/* Left: Mobile menu + plush moon logo */}
           <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
-            <motion.button
+            <m.button
               type="button"
               onClick={() => setMenuOpen(true)}
               aria-label="Open menu"
@@ -157,22 +161,22 @@ export function Navbar() {
               className="tap-control inline-flex h-11 w-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-line bg-surface-elevated text-ink hover:bg-surface lg:hidden"
             >
               <Menu className="h-5 w-5" aria-hidden="true" strokeWidth={2.1} />
-            </motion.button>
+            </m.button>
 
             <Link
               href="/"
-              prefetch={isLite ? false : true}
+              prefetch={isLite || pathname === "/" ? false : undefined}
               aria-current={pathname === "/" ? "page" : undefined}
               className="group absolute left-1/2 inline-flex min-h-11 shrink-0 -translate-x-1/2 items-center gap-1.5 rounded-full px-1.5 sm:gap-2.5 lg:static lg:translate-x-0 lg:px-0 lg:pr-1.5"
             >
-              <motion.span
+              <m.span
                 whileHover={reduced ? undefined : { rotate: -8, scale: 1.06 }}
                 whileTap={reduced ? undefined : { scaleX: 1.12, scaleY: 0.88 }}
                 transition={springJelly}
                 className="animate-moon-sway inline-flex"
               >
                 <MoonLogoMark variant="crescent" className="h-9 w-9 sm:h-10 sm:w-10" />
-              </motion.span>
+              </m.span>
               <span
                 className={cn(
                   "font-display text-lg font-medium tracking-[-0.015em] whitespace-nowrap text-ink",
@@ -185,27 +189,19 @@ export function Navbar() {
           </div>
 
           {/* Center: Minimal desktop 4-link pill rail (Home, Shop, Gifts, About) with smooth pill shift */}
-          <motion.nav
-            layout="position"
-            transition={liquidTransition}
-            animate={
-              reduced
-                ? undefined
-                : { opacity: searchExpanded ? 0.88 : 1 }
-            }
+          <nav
             aria-label="Main navigation"
             className={cn(
-              "hidden items-center gap-0.5 rounded-full bg-surface/85 p-1 lg:flex xl:gap-1",
-              searchExpanded && "gap-0.5",
+              "hidden items-center gap-0.5 rounded-full bg-surface/85 p-1 transition-opacity duration-[var(--duration-ui)] ease-[var(--ease-soft)] lg:flex xl:gap-1",
+              searchExpanded && "gap-0.5 opacity-88",
             )}
           >
             {primaryLinks.map((link, idx) => {
               const active = isActive(link.href);
               const currentIdx = primaryLinks.findIndex((item) => isActive(item.href));
               return (
-                <motion.div
+                <m.div
                   key={link.href}
-                  layout="position"
                   transition={liquidTransition}
                   animate={
                     reduced
@@ -217,7 +213,7 @@ export function Navbar() {
                 >
                   <Link
                     href={link.href}
-                    prefetch={isLite ? false : true}
+                    prefetch={isLite || active ? false : undefined}
                     aria-current={active ? "page" : undefined}
                     onClick={() => {
                       if (currentIdx >= 0 && idx !== currentIdx) {
@@ -233,7 +229,7 @@ export function Navbar() {
                     )}
                   >
                     {active && (
-                      <motion.span
+                      <m.span
                         layoutId="nav-active-pill"
                         transition={liquidTransition}
                         style={{ borderRadius: 9999 }}
@@ -243,14 +239,14 @@ export function Navbar() {
                     )}
                     <span className="relative z-10">{link.label}</span>
                   </Link>
-                </motion.div>
+                </m.div>
               );
             })}
-          </motion.nav>
+          </nav>
 
           {/* Right: Mobile search icon (drops bar from right on tap) + Desktop always-visible expanding search + Wishlist + Cart */}
           <div className="flex shrink-0 items-center gap-1.5">
-            <motion.button
+            <m.button
               ref={mobileTriggerRef}
               type="button"
               onClick={() => setMobileSearchOpen(true)}
@@ -261,9 +257,9 @@ export function Navbar() {
               className="tap-control inline-flex h-11 w-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-line bg-surface-elevated text-ink hover:bg-surface lg:hidden"
             >
               <Search className="h-5 w-5" aria-hidden="true" strokeWidth={2.1} />
-            </motion.button>
+            </m.button>
 
-            <motion.form
+            <m.form
               layout
               transition={liquidTransition}
               style={{ borderRadius: 9999 }}
@@ -277,9 +273,7 @@ export function Navbar() {
                   : "w-44 border-line xl:w-52",
               )}
             >
-              <motion.button
-                layout="position"
-                transition={liquidTransition}
+              <button
                 type="submit"
                 aria-label="Search products"
                 onClick={(e) => {
@@ -291,15 +285,20 @@ export function Navbar() {
                 className="tap-control inline-flex h-11 w-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-button hover:bg-surface"
               >
                 <Search className="h-5 w-5" aria-hidden="true" strokeWidth={2.1} />
-              </motion.button>
-              <motion.input
-                layout="position"
-                transition={liquidTransition}
+              </button>
+              <input
                 ref={desktopInputRef}
                 type="search"
                 value={navQuery}
-                onFocus={() => setSearchFocused(true)}
-                onBlur={() => setSearchFocused(false)}
+                onFocus={() => {
+                  if (searchBlurTimerRef.current) clearTimeout(searchBlurTimerRef.current);
+                  setSearchFocused(true);
+                }}
+                onBlur={() => {
+                  if (searchBlurTimerRef.current) clearTimeout(searchBlurTimerRef.current);
+                  // Keep nav targets steady through mousedown -> click when switching straight to a link
+                  searchBlurTimerRef.current = setTimeout(() => setSearchFocused(false), 160);
+                }}
                 onKeyDown={handleDesktopSearchKeyDown}
                 onChange={(e) => setNavQuery(e.target.value)}
                 placeholder={
@@ -310,9 +309,8 @@ export function Navbar() {
               />
               <AnimatePresence initial={false}>
                 {navQuery.length > 0 && (
-                  <motion.button
+                  <m.button
                     key="desktop-clear"
-                    layout="position"
                     type="button"
                     initial={reduced ? { opacity: 1 } : { opacity: 0, scale: 0.75 }}
                     animate={{ opacity: 1, scale: 1 }}
@@ -327,14 +325,14 @@ export function Navbar() {
                     className="tap-control inline-flex h-11 w-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-secondary hover:bg-surface hover:text-ink"
                   >
                     <X className="h-4 w-4" aria-hidden="true" strokeWidth={2.2} />
-                  </motion.button>
+                  </m.button>
                 )}
               </AnimatePresence>
-            </motion.form>
+            </m.form>
 
             <Link
               href="/wishlist"
-              prefetch={isLite ? false : true}
+              prefetch={isLite || isActive("/wishlist") ? false : undefined}
               aria-current={isActive("/wishlist") ? "page" : undefined}
               aria-label={`Wishlist, ${wishlist.length} saved items`}
               className={cn(
@@ -351,7 +349,7 @@ export function Navbar() {
               )}
             </Link>
 
-            <motion.button
+            <m.button
               ref={cartTriggerRef}
               type="button"
               onClick={() => setCartOpen(true)}
@@ -382,7 +380,7 @@ export function Navbar() {
               >
                 <RollingNumber value={cartCount} />
               </span>
-            </motion.button>
+            </m.button>
           </div>
         </div>
         </LayoutGroup>
@@ -390,7 +388,7 @@ export function Navbar() {
         {/* Mobile & tablet drop-from-right frosted search overlay (never on desktop) */}
         <AnimatePresence>
           {mobileSearchOpen && (
-            <motion.form
+            <m.form
               key="mobile-search-drop"
               role="search"
               onSubmit={handleSearchSubmit}
@@ -440,7 +438,7 @@ export function Navbar() {
               >
                 <X className="h-5 w-5" aria-hidden="true" strokeWidth={2.1} />
               </button>
-            </motion.form>
+            </m.form>
           )}
         </AnimatePresence>
       </header>
@@ -454,7 +452,7 @@ export function Navbar() {
             aria-label="Site menu"
             className="fixed inset-0 z-50 flex lg:hidden"
           >
-            <motion.div
+            <m.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -463,7 +461,7 @@ export function Navbar() {
               className="absolute inset-0 bg-[oklch(0.24_0.055_265/0.38)] backdrop-blur-[2px]"
             />
 
-            <motion.nav
+            <m.nav
               aria-label="Mobile menu"
               initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.78, x: -24, y: -16 }}
               animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1, x: 0, y: 0 }}
@@ -505,7 +503,7 @@ export function Navbar() {
                       <Link
                         key={link.href}
                         href={link.href}
-                        prefetch={isLite ? false : true}
+                        prefetch={false}
                         onClick={() => setMenuOpen(false)}
                         aria-current={active ? "page" : undefined}
                         className={cn(
@@ -575,7 +573,7 @@ export function Navbar() {
                   <MoonLogoMark variant="crescent" className="opacity-95" />
                 </span>
               </div>
-            </motion.nav>
+            </m.nav>
           </div>
         )}
       </AnimatePresence>

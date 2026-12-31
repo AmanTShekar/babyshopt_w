@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import Image from "next/image";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import {
   ChevronDown,
   ChevronLeft,
@@ -126,7 +126,7 @@ export function OriginMenu({
 
       <AnimatePresence>
         {open && (
-          <motion.div
+          <m.div
             ref={panelRef}
             id={menuId}
             role="listbox"
@@ -170,7 +170,7 @@ export function OriginMenu({
                 </button>
               );
             })}
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </div>
@@ -235,7 +235,7 @@ export function SearchExpand({
     <div className={cn("relative flex items-center", className)}>
       <AnimatePresence initial={false}>
         {!expanded ? (
-          <motion.button
+          <m.button
             key="search-trigger"
             ref={triggerRef}
             type="button"
@@ -249,9 +249,9 @@ export function SearchExpand({
             className="tap-control inline-flex h-11 w-11 min-w-11 cursor-pointer items-center justify-center rounded-full border border-line bg-surface-elevated text-ink hover:bg-surface"
           >
             <Search className="h-5 w-5" aria-hidden="true" strokeWidth={2.1} />
-          </motion.button>
+          </m.button>
         ) : (
-          <motion.form
+          <m.form
             key="search-bar"
             role="search"
             onSubmit={handleFormSubmit}
@@ -294,7 +294,7 @@ export function SearchExpand({
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
-          </motion.form>
+          </m.form>
         )}
       </AnimatePresence>
     </div>
@@ -359,7 +359,7 @@ export function BottomSheet({
           aria-modal="true"
           aria-labelledby={titleId}
         >
-          <motion.div
+          <m.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -368,7 +368,7 @@ export function BottomSheet({
             className="absolute inset-0 bg-[oklch(0.28_0.06_265/0.35)] backdrop-blur-[2px]"
           />
 
-          <motion.div
+          <m.div
             initial={reduced ? { opacity: 0 } : { y: "100%" }}
             animate={reduced ? { opacity: 1 } : { y: 0 }}
             exit={reduced ? { opacity: 0 } : { y: "100%" }}
@@ -400,7 +400,7 @@ export function BottomSheet({
               </button>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto pb-4">{children}</div>
-          </motion.div>
+          </m.div>
         </div>
       )}
     </AnimatePresence>
@@ -456,7 +456,7 @@ export function CardStack({
       )}
     >
       {items.map((item, idx) => (
-        <motion.div
+        <m.div
           key={item.id}
           animate={reduced ? { x: idx * 4 - 4, y: idx * 2, rotate: 0 } : transforms[idx]}
           transition={reduced ? { duration: 0 } : springJelly}
@@ -503,7 +503,7 @@ export function CardStack({
               </span>
             </div>
           )}
-        </motion.div>
+        </m.div>
       ))}
     </button>
   );
@@ -615,7 +615,7 @@ export function ZoomGallery({
               <ChevronLeft className="h-5 w-5" aria-hidden="true" />
             </button>
 
-            <motion.div
+            <m.div
               key={index}
               initial={reduced ? { opacity: 1 } : { opacity: 0.6, scale: 0.94 }}
               animate={{ opacity: 1, scale: zoomed ? 1.55 : 1 }}
@@ -634,7 +634,7 @@ export function ZoomGallery({
               ) : (
                 current.content
               )}
-            </motion.div>
+            </m.div>
 
             <button
               type="button"

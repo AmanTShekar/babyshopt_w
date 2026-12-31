@@ -7,13 +7,14 @@ import {
   AddToCartButton,
   WishlistButton,
 } from "@/components/product/product-card-controls";
+import { ProductCardHoverFrame } from "@/components/product/product-card-hover";
 import { ProductPlaceholder } from "@/components/product/product-placeholder";
 
 export interface ProductCardProps {
   product: Product;
   href?: string;
   sizes?: string;
-  priority?: boolean;
+  preload?: boolean;
   compactMobile?: boolean;
   className?: string;
 }
@@ -22,7 +23,7 @@ export function ProductCard({
   product,
   href,
   sizes = "(max-width: 639px) 50vw, (max-width: 1023px) 33vw, 25vw",
-  priority = false,
+  preload = false,
   compactMobile = false,
   className,
 }: ProductCardProps) {
@@ -31,70 +32,47 @@ export function ProductCard({
   const secondary = product.images[1];
   const hasSwap = Boolean(secondary);
 
-  const mediaContent = (
-    <>
-      <div
-        className={cn(
-          "product-card-image-primary absolute inset-0",
-          hasSwap && "product-card-image-primary-swap",
-        )}
-      >
-        {primary.src ? (
-          <Image
-            src={primary.src}
-            alt={primary.alt}
-            fill
-            sizes={sizes}
-            priority={priority}
-            className="object-cover"
-          />
-        ) : (
-          <ProductPlaceholder
-            label={compactMobile ? "" : primary.label}
-            sublabel={compactMobile ? "Placeholder" : "4:5 brand placeholder"}
-            tone={product.categoryTone}
-            motif={primary.motif}
-            variant="primary"
-            className={
-              compactMobile
-                ? "gap-1.5 px-2 py-3 [&_svg]:h-12 [&_svg]:w-12 sm:gap-3 sm:px-5 sm:[&_svg]:h-20 sm:[&_svg]:w-20"
-                : undefined
-            }
-          />
-        )}
-      </div>
-
-      {secondary && (
-        <div
-          aria-hidden="true"
-          className="product-card-image-secondary pointer-events-none absolute inset-0"
-        >
-          {secondary.src ? (
-            <Image
-              src={secondary.src}
-              alt=""
-              fill
-              sizes={sizes}
-              className="object-cover"
-            />
-          ) : (
-            <ProductPlaceholder
-              label={compactMobile ? "" : secondary.label}
-              sublabel={compactMobile ? "Hover view" : "Shown on hover"}
-              tone={product.categoryTone}
-              motif={secondary.motif}
-              variant="secondary"
-              className={
-                compactMobile
-                  ? "gap-1.5 px-2 py-3 [&_svg]:h-12 [&_svg]:w-12 sm:gap-3 sm:px-5 sm:[&_svg]:h-20 sm:[&_svg]:w-20"
-                  : undefined
-              }
-            />
-          )}
-        </div>
-      )}
-    </>
+  const primaryMedia = primary.src ? (
+    <Image
+      src={primary.src}
+      alt={primary.alt}
+      fill
+      sizes={sizes}
+      preload={preload}
+      loading={preload ? "eager" : "lazy"}
+      fetchPriority={preload ? "high" : undefined}
+      className="object-cover"
+    />
+  ) : (
+    <ProductPlaceholder
+      label={compactMobile ? "" : primary.label}
+      sublabel={compactMobile ? "Placeholder" : "4:5 brand placeholder"}
+      tone={product.categoryTone}
+      motif={primary.motif}
+      variant="primary"
+      className={
+        compactMobile
+          ? "gap-1.5 px-2 py-3 [&_svg]:h-12 [&_svg]:w-12 sm:gap-3 sm:px-5 sm:[&_svg]:h-20 sm:[&_svg]:w-20"
+          : undefined
+      }
+    />
   );
+
+  const fallbackSecondary =
+    secondary && !secondary.src ? (
+      <ProductPlaceholder
+        label={compactMobile ? "" : secondary.label}
+        sublabel={compactMobile ? "Hover view" : "Shown on hover"}
+        tone={product.categoryTone}
+        motif={secondary.motif}
+        variant="secondary"
+        className={
+          compactMobile
+            ? "gap-1.5 px-2 py-3 [&_svg]:h-12 [&_svg]:w-12 sm:gap-3 sm:px-5 sm:[&_svg]:h-20 sm:[&_svg]:w-20"
+            : undefined
+        }
+      />
+    ) : undefined;
 
   return (
     <article
@@ -116,14 +94,22 @@ export function ProductCard({
       >
         <Link
           href={targetHref}
+          prefetch={false}
           aria-label={`View ${product.name}`}
           className="block h-full w-full"
         >
-          {mediaContent}
+          <ProductCardHoverFrame
+            hasSwap={hasSwap}
+            secondarySrc={secondary?.src}
+            sizes={sizes}
+            primary={primaryMedia}
+            fallbackSecondary={fallbackSecondary}
+          />
         </Link>
 
         <WishlistButton
-          product={product}
+          productId={product.id}
+          productName={product.name}
           className={cn(
             "absolute z-10",
             compactMobile ? "top-1.5 right-1.5" : "top-3 right-3",
@@ -138,6 +124,7 @@ export function ProductCard({
           <h3 className="font-display text-base font-medium leading-snug text-ink sm:text-lg">
             <Link
               href={targetHref}
+              prefetch={false}
               className="line-clamp-2 hover:underline underline-offset-4"
             >
               {product.name}
@@ -158,7 +145,8 @@ export function ProductCard({
           </div>
 
           <AddToCartButton
-            product={product}
+            productId={product.id}
+            productName={product.name}
             size={compactMobile ? "sm" : "md"}
             compactMobile={compactMobile}
           />

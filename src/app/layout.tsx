@@ -44,13 +44,22 @@ export const viewport: Viewport = {
   themeColor: "#f8f9fe",
 };
 
+const PERF_TIER_SCRIPT = `(function(){try{var d=document.documentElement;var m=window.matchMedia;if(m("(prefers-reduced-motion: reduce)").matches||m("(prefers-reduced-transparency: reduce)").matches){d.dataset.perf="lite";return}var n=navigator,c=n.connection;if(c&&(c.saveData||c.effectiveType==="slow-2g"||c.effectiveType==="2g")){d.dataset.perf="lite";return}var hc=n.hardwareConcurrency,dm=n.deviceMemory;if((typeof hc==="number"&&hc<=2)||(typeof dm==="number"&&dm<=2)){d.dataset.perf="lite";return}if((typeof hc==="number"&&hc<=4)||(typeof dm==="number"&&dm<=4)){d.dataset.perf="balanced";return}try{if(window.sessionStorage.getItem("ln-perf-downgraded")==="1"){d.dataset.perf="balanced";return}}catch(e){}d.dataset.perf="rich"}catch(e){document.documentElement.dataset.perf="balanced"}})();`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en-IN" className={`${fredoka.variable} ${nunito.variable}`}>
+    <html
+      lang="en-IN"
+      suppressHydrationWarning
+      className={`${fredoka.variable} ${nunito.variable}`}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: PERF_TIER_SCRIPT }} />
+      </head>
       <body className="flex min-h-svh flex-col antialiased">
         <a
           href="#main-content"

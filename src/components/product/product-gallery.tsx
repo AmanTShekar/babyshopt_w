@@ -54,7 +54,9 @@ export function ProductGallery({ product }: { product: Product }) {
               src={current.src}
               alt={current.alt}
               fill
-              priority
+              preload
+              loading="eager"
+              fetchPriority="high"
               sizes="(max-width: 1023px) 100vw, 50vw"
               className="object-cover"
             />

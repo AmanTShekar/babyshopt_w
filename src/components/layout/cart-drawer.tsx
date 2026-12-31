@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { Minus, Plus, Trash2, X } from "lucide-react";
 import { shopConfig } from "@/config/shop";
 import { useShop } from "@/components/shop-provider";
@@ -67,7 +67,7 @@ export function CartDrawer() {
           aria-label="Shopping cart"
           className="fixed inset-0 z-50 flex justify-end"
         >
-          <motion.div
+          <m.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -76,7 +76,7 @@ export function CartDrawer() {
             className="absolute inset-0 bg-[oklch(0.28_0.06_265/0.35)] backdrop-blur-[2px]"
           />
 
-          <motion.aside
+          <m.aside
             initial={reduced ? { opacity: 0 } : { x: "100%" }}
             animate={reduced ? { opacity: 1 } : { x: 0 }}
             exit={reduced ? { opacity: 0 } : { x: "100%" }}
@@ -240,7 +240,7 @@ export function CartDrawer() {
                 </div>
               </div>
             )}
-          </motion.aside>
+          </m.aside>
         </div>
       )}
     </AnimatePresence>

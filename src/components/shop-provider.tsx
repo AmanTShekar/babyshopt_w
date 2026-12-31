@@ -96,21 +96,20 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     const savedRecent = safeReadJson<string[]>(STORAGE_RECENT, []);
     const savedOrders = safeReadJson<StoredOrder[]>(STORAGE_ORDERS, []);
     const id = requestAnimationFrame(() => {
-      setCart(
-        Array.isArray(savedCart)
-          ? savedCart.filter(
-              (c) =>
-                typeof c?.productId === "string" &&
-                typeof c?.quantity === "number" &&
-                c.quantity > 0 &&
-                Boolean(getProductById(c.productId)),
-            )
-          : [],
-      );
-      setWishlist(Array.isArray(savedWish) ? savedWish : []);
-      setRecentIds(Array.isArray(savedRecent) ? savedRecent : []);
-      setOrders(Array.isArray(savedOrders) ? savedOrders : []);
-      setIsOffline(!navigator.onLine);
+      const nextCart = Array.isArray(savedCart)
+        ? savedCart.filter(
+            (c) =>
+              typeof c?.productId === "string" &&
+              typeof c?.quantity === "number" &&
+              c.quantity > 0 &&
+              Boolean(getProductById(c.productId)),
+          )
+        : [];
+      if (nextCart.length > 0) setCart(nextCart);
+      if (Array.isArray(savedWish) && savedWish.length > 0) setWishlist(savedWish);
+      if (Array.isArray(savedRecent) && savedRecent.length > 0) setRecentIds(savedRecent);
+      if (Array.isArray(savedOrders) && savedOrders.length > 0) setOrders(savedOrders);
+      if (!navigator.onLine) setIsOffline(true);
       setHydrated(true);
     });
     const onOnline = () => setIsOffline(false);

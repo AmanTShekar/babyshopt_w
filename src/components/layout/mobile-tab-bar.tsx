@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  motion,
+  m,
   useMotionValue,
   useReducedMotion,
   useSpring,
@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { useShop } from "@/components/shop-provider";
 import { RollingNumber } from "@/components/motion/feedback";
-import { markNavHydrated, setTabDirection } from "@/lib/tab-direction";
+import { setTabDirection } from "@/lib/tab-direction";
 import { useIsLiteTier } from "@/lib/device-tier";
 import { cn } from "@/lib/cn";
 
@@ -93,10 +93,6 @@ export function MobileTabBar() {
   const pageTabIndex = getPageTabIndex(pathname);
   const restIndex = cartOpen ? 4 : pageTabIndex;
   const visualActiveIndex = dragHoverIdx !== null ? dragHoverIdx : restIndex;
-
-  useEffect(() => {
-    markNavHydrated();
-  }, []);
 
   const syncPillToRest = useCallback(
     (jump: boolean) => {
@@ -278,7 +274,7 @@ export function MobileTabBar() {
       aria-label="Mobile quick navigation"
       className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center px-3 pb-[max(0.65rem,env(safe-area-inset-bottom))] lg:hidden"
     >
-      <motion.div
+      <m.div
         ref={barRef}
         style={{
           x: reduced ? 0 : barSpringX,
@@ -301,7 +297,7 @@ export function MobileTabBar() {
             aria-hidden="true"
             className="pointer-events-none absolute inset-0"
           >
-            <motion.span
+            <m.span
               style={{
                 x: reduced ? rawX : springX,
                 scaleX: reduced ? 1 : springScaleX,
@@ -324,7 +320,7 @@ export function MobileTabBar() {
               <Link
                 key={tab.id}
                 href={tab.href}
-                prefetch={isLite ? false : true}
+                prefetch={isLite || pageTabIndex === idx ? false : undefined}
                 draggable={false}
                 onClick={(e) => {
                   if (suppressClickRef.current) {
@@ -415,7 +411,7 @@ export function MobileTabBar() {
             </span>
           </button>
         </div>
-      </motion.div>
+      </m.div>
     </nav>
   );
 }

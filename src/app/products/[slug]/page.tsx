@@ -148,9 +148,13 @@ export default async function ProductPage({
 
             <div className="flex items-center gap-3 pt-1">
               <div className="flex-1">
-                <AddToCartButton product={product} size="lg" />
+                <AddToCartButton productId={product.id} productName={product.name} size="lg" />
               </div>
-              <WishlistButton product={product} className="h-14 w-14 min-w-14" />
+              <WishlistButton
+                productId={product.id}
+                productName={product.name}
+                className="h-14 w-14 min-w-14"
+              />
             </div>
 
             <a
@@ -229,7 +233,12 @@ export default async function ProductPage({
             </p>
           </div>
           <div className="w-32 shrink-0 sm:w-40">
-            <AddToCartButton product={product} size="sm" compactMobile />
+            <AddToCartButton
+              productId={product.id}
+              productName={product.name}
+              size="sm"
+              compactMobile
+            />
           </div>
         </div>
       </div>

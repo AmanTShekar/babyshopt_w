@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { Check, Undo2, X } from "lucide-react";
 import { buttonClasses } from "@/components/ui/button";
 import {
@@ -53,7 +53,7 @@ export function ToastStack({
     >
       <AnimatePresence mode="popLayout" initial={false}>
         {active && (
-          <motion.div
+          <m.div
             key={active.id}
             initial={
               reduced
@@ -109,7 +109,7 @@ export function ToastStack({
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </div>
@@ -150,7 +150,7 @@ export function FlyToCartLayer({
   const midY = Math.min(token.startY, token.targetY) - 68;
 
   return (
-    <motion.div
+    <m.div
       key={token.id}
       aria-hidden="true"
       initial={{
@@ -169,7 +169,7 @@ export function FlyToCartLayer({
       className="pointer-events-none fixed top-0 left-0 z-[70] flex h-9 w-9 items-center justify-center rounded-full border-2 border-button bg-surface-elevated text-button shadow-tinted"
     >
       <Check className="h-4 w-4" strokeWidth={2.8} />
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -212,7 +212,7 @@ export function ConfirmationCard({
   return (
     <AnimatePresence>
       {item && (
-        <motion.aside
+        <m.aside
           role="status"
           aria-live="polite"
           initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.92, y: -10 }}
@@ -272,7 +272,7 @@ export function ConfirmationCard({
               Checkout
             </Link>
           </div>
-        </motion.aside>
+        </m.aside>
       )}
     </AnimatePresence>
   );

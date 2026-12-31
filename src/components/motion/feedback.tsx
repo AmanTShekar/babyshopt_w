@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { AlertCircle } from "lucide-react";
 import { formatPrice } from "@/lib/format";
 import {
@@ -36,7 +36,7 @@ export function SkeletonHandoff({
     <div className={cn("relative", className)}>
       <AnimatePresence mode="wait" initial={false}>
         {showSkeleton ? (
-          <motion.div
+          <m.div
             key="skeleton"
             initial={{ opacity: 0.75 }}
             animate={{ opacity: 1 }}
@@ -45,16 +45,16 @@ export function SkeletonHandoff({
             aria-busy="true"
           >
             {skeleton}
-          </motion.div>
+          </m.div>
         ) : (
-          <motion.div
+          <m.div
             key="content"
             initial={reduced ? { opacity: 1 } : { opacity: 0.72 }}
             animate={{ opacity: 1 }}
             transition={reduced ? { duration: 0 } : transitionStandard}
           >
             {children}
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </div>
@@ -76,7 +76,7 @@ function RollingDigit({ char }: { char: string }) {
   return (
     <span className="relative inline-flex h-[1.2em] overflow-hidden align-bottom">
       <AnimatePresence mode="popLayout" initial={false}>
-        <motion.span
+        <m.span
           key={char}
           initial={reduced ? { opacity: 1, y: 0 } : { opacity: 0, y: "0.45em" }}
           animate={{ opacity: 1, y: 0 }}
@@ -85,7 +85,7 @@ function RollingDigit({ char }: { char: string }) {
           className="inline-block"
         >
           {char}
-        </motion.span>
+        </m.span>
       </AnimatePresence>
     </span>
   );
@@ -160,11 +160,11 @@ export function LiquidHeart({
           : `Save ${productName} to wishlist`
       }
       className={cn(
-        "tap-control inline-flex h-11 w-11 min-w-11 cursor-pointer items-center justify-center rounded-full border border-line bg-surface-elevated/95 text-ink shadow-tinted-soft backdrop-blur-sm hover:border-line-strong hover:bg-surface-elevated",
+        "tap-control inline-flex h-11 w-11 min-w-11 cursor-pointer items-center justify-center rounded-full border border-line bg-surface-elevated/95 text-ink shadow-tinted-soft hover:border-line-strong hover:bg-surface-elevated",
         className,
       )}
     >
-      <motion.span
+      <m.span
         whileTap={reduced ? undefined : { scaleX: 1.12, scaleY: 0.88 }}
         animate={
           saved && !reduced
@@ -182,7 +182,7 @@ export function LiquidHeart({
           </defs>
           {/* Rising blush liquid inside heart clip */}
           <g clipPath={`url(#${clipId})`}>
-            <motion.rect
+            <m.rect
               x="0"
               width="28"
               height="28"
@@ -191,7 +191,7 @@ export function LiquidHeart({
               animate={{ y: saved ? 0 : 28 }}
               transition={reduced ? { duration: 0 } : { duration: 0.44, ease: [0.22, 1, 0.36, 1] }}
             />
-            <motion.path
+            <m.path
               d="M0 4 Q7 0 14 4 T28 4 V10 H0 Z"
               fill="var(--color-category-blush)"
               opacity="0.7"
@@ -216,7 +216,7 @@ export function LiquidHeart({
             strokeLinejoin="round"
           />
         </svg>
-      </motion.span>
+      </m.span>
     </button>
   );
 }
@@ -260,7 +260,7 @@ export function DeliveryMeter({
         aria-label="Progress toward free delivery"
         className="h-2.5 w-full overflow-hidden rounded-full bg-line"
       >
-        <motion.div
+        <m.div
           className="h-full w-full origin-left rounded-full bg-button"
           initial={false}
           animate={{ scaleX: progress }}
@@ -354,7 +354,7 @@ export function SuccessTick({
         { cx: 68, cy: 14, delay: 0.32 },
         { cx: 70, cy: 62, delay: 0.38 },
       ].map((star, idx) => (
-        <motion.span
+        <m.span
           key={idx}
           aria-hidden="true"
           initial={reduced ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.3 }}
@@ -371,7 +371,7 @@ export function SuccessTick({
 
       <div className="flex h-16 w-16 items-center justify-center rounded-full bg-button text-button-text shadow-tinted">
         <svg viewBox="0 0 40 40" className="h-9 w-9" fill="none" aria-hidden="true">
-          <motion.path
+          <m.path
             d="M11 21l6 6 12-13"
             stroke="currentColor"
             strokeWidth="3.6"

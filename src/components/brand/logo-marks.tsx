@@ -72,7 +72,7 @@ export function MoonLogoMark({
     <svg
       viewBox="0 0 40 40"
       className={cn(
-        "h-10 w-10 shrink-0 drop-shadow-[0_3px_8px_oklch(0.45_0.12_265/0.22)]",
+        "h-10 w-10 shrink-0 rounded-[40%] shadow-[0_3px_8px_oklch(0.45_0.12_265/0.22)]",
         className,
       )}
       fill="none"
