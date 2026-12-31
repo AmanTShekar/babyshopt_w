@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import { LOADER_DELAY_MS } from "@/lib/motion-tokens";
 import { cn } from "@/lib/cn";
 
@@ -20,7 +21,10 @@ export function useDelayedShow(active: boolean, delayMs = LOADER_DELAY_MS): bool
   return active && visible;
 }
 
-/** Page loader: a calm crib mobile with moon, star, and cloud swaying gently. */
+/**
+ * Interactive looping crib mobile loader.
+ * Charms bob & twinkle softly on GPU loops; tapping gives the mobile a playful jelly swing.
+ */
 export function CribMobileLoader({
   label = "Loading",
   className,
@@ -28,56 +32,116 @@ export function CribMobileLoader({
   label?: string;
   className?: string;
 }) {
+  const reduced = useReducedMotion();
+  const [nudgeKey, setNudgeKey] = useState(0);
+
   return (
     <div
       role="status"
       aria-live="polite"
       className={cn("flex flex-col items-center justify-center gap-3 py-8 text-center", className)}
     >
-      <svg
-        viewBox="0 0 120 100"
-        className="animate-mobile-sway h-24 w-28 text-button"
-        fill="none"
-        aria-hidden="true"
+      <motion.button
+        type="button"
+        onClick={() => setNudgeKey((k) => k + 1)}
+        aria-label="Tap to gently swing the crib mobile"
+        key={nudgeKey}
+        initial={false}
+        animate={
+          nudgeKey > 0 && !reduced
+            ? { rotate: [0, -14, 10, -5, 0], scaleX: [1, 1.05, 0.96, 1.02, 1] }
+            : { rotate: 0, scaleX: 1 }
+        }
+        transition={{
+          type: "tween",
+          duration: 0.72,
+          times: [0, 0.25, 0.55, 0.8, 1],
+          ease: [0.22, 1, 0.36, 1],
+        }}
+        style={{ transformOrigin: "50% 8%" }}
+        className="group relative flex h-28 w-32 cursor-pointer items-center justify-center rounded-full focus-visible:outline-[3px] focus-visible:outline-[var(--focus-ring-color)] focus-visible:outline-offset-[3px]"
       >
-        <line x1="60" y1="4" x2="60" y2="20" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-        <path
-          d="M22 24c14-6 62-6 76 0"
-          stroke="currentColor"
-          strokeWidth="2.8"
-          strokeLinecap="round"
-        />
-        <line x1="30" y1="22" x2="30" y2="48" stroke="var(--color-line-strong)" strokeWidth="2" />
-        <line x1="60" y1="19" x2="60" y2="54" stroke="var(--color-line-strong)" strokeWidth="2" />
-        <line x1="90" y1="22" x2="90" y2="44" stroke="var(--color-line-strong)" strokeWidth="2" />
-        {/* Moon */}
-        <path
-          d="M34 51a9 9 0 1 0 4 14 7.5 7.5 0 1 1-4-14Z"
-          fill="var(--color-accent)"
-          stroke="currentColor"
-          strokeWidth="2.2"
-          strokeLinejoin="round"
-        />
-        {/* Star */}
-        <path
-          d="M60 54l3.3 7.2 7.7.8-5.8 5.3 1.6 7.7-6.8-3.9-6.8 3.9 1.6-7.7-5.8-5.3 7.7-.8L60 54Z"
-          fill="var(--color-category-butter)"
-          stroke="currentColor"
-          strokeWidth="2.2"
-          strokeLinejoin="round"
-        />
-        {/* Cloud */}
-        <path
-          d="M79 59h19a6.5 6.5 0 0 0 1-12.9 8.5 8.5 0 0 0-16.4-1.5A6.5 6.5 0 0 0 79 59Z"
-          fill="var(--color-surface)"
-          stroke="currentColor"
-          strokeWidth="2.2"
-          strokeLinejoin="round"
-        />
-      </svg>
-      <span className="font-display text-ui font-medium text-ink-secondary">
-        {label}
-      </span>
+        <svg
+          viewBox="0 0 128 108"
+          className="animate-mobile-sway h-28 w-32 text-button"
+          fill="none"
+          aria-hidden="true"
+        >
+          {/* Ambient twinkling sparkles */}
+          <g className="animate-star-twinkle">
+            <path d="M18 32v6M15 35h6" stroke="var(--color-accent)" strokeWidth="2" strokeLinecap="round" />
+          </g>
+          <g className="animate-star-twinkle" style={{ animationDelay: "-2.2s" }}>
+            <path d="M110 28v6M107 31h6" stroke="var(--color-accent)" strokeWidth="2" strokeLinecap="round" />
+          </g>
+          <circle
+            cx="104"
+            cy="84"
+            r="2.4"
+            fill="var(--color-accent)"
+            className="animate-star-twinkle"
+            style={{ animationDelay: "-1.3s" }}
+          />
+
+          {/* Top hanger & arched wooden rail */}
+          <line x1="64" y1="4" x2="64" y2="20" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+          <path
+            d="M24 26c16-7 64-7 80 0"
+            stroke="currentColor"
+            strokeWidth="2.8"
+            strokeLinecap="round"
+          />
+
+          {/* Left charm: bobbing stitched crescent moon */}
+          <g className="animate-mobile-bob-a">
+            <line x1="34" y1="24" x2="34" y2="52" stroke="var(--color-line-strong)" strokeWidth="2" strokeDasharray="3 3" />
+            <path
+              d="M38 54a9.5 9.5 0 1 0 4.2 14.8 7.8 7.8 0 1 1-4.2-14.8Z"
+              fill="var(--color-accent)"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinejoin="round"
+            />
+          </g>
+
+          {/* Center charm: bobbing butter star */}
+          <g className="animate-mobile-bob-b">
+            <line x1="64" y1="21" x2="64" y2="56" stroke="var(--color-line-strong)" strokeWidth="2" strokeDasharray="3 3" />
+            <path
+              d="M64 56l3.4 7.4 7.9.8-6 5.4 1.7 7.9-7-4-7 4 1.7-7.9-6-5.4 7.9-.8L64 56Z"
+              fill="var(--color-category-butter)"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinejoin="round"
+            />
+          </g>
+
+          {/* Right charm: bobbing soft cloud */}
+          <g className="animate-mobile-bob-c">
+            <line x1="94" y1="24" x2="94" y2="48" stroke="var(--color-line-strong)" strokeWidth="2" strokeDasharray="3 3" />
+            <path
+              d="M83 63h20a6.6 6.6 0 0 0 1-13.1 8.8 8.8 0 0 0-17-1.5A6.6 6.6 0 0 0 83 63Z"
+              fill="var(--color-surface)"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinejoin="round"
+            />
+          </g>
+        </svg>
+      </motion.button>
+
+      <div className="flex items-center gap-2 font-display text-ui font-medium text-ink-secondary">
+        <span>{label.replace(/\.+$/, "")}</span>
+        <span className="inline-flex items-end gap-1" aria-hidden="true">
+          {[0, 150, 300].map((delay) => (
+            <span
+              key={delay}
+              className="animate-block-hop inline-block h-1.5 w-1.5 rounded-full bg-button"
+              style={{ animationDelay: `${delay}ms` }}
+            />
+          ))}
+        </span>
+      </div>
     </div>
   );
 }

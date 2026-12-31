@@ -69,27 +69,27 @@ export function Footer() {
               </h2>
               <ul className="flex flex-col gap-1">
                 <li>
-                  <Link href="/directions" className="inline-flex min-h-11 items-center text-ui text-night-muted hover:text-night-text hover:underline underline-offset-4">
+                  <Link href="/directions" prefetch={false} className="inline-flex min-h-11 items-center text-ui text-night-muted hover:text-night-text hover:underline underline-offset-4">
                     Brand directions
                   </Link>
                 </li>
                 <li>
-                  <Link href="/about" className="inline-flex min-h-11 items-center text-ui text-night-muted hover:text-night-text hover:underline underline-offset-4">
+                  <Link href="/about" prefetch={false} className="inline-flex min-h-11 items-center text-ui text-night-muted hover:text-night-text hover:underline underline-offset-4">
                     About
                   </Link>
                 </li>
                 <li>
-                  <Link href="/contact" className="inline-flex min-h-11 items-center text-ui text-night-muted hover:text-night-text hover:underline underline-offset-4">
+                  <Link href="/contact" prefetch={false} className="inline-flex min-h-11 items-center text-ui text-night-muted hover:text-night-text hover:underline underline-offset-4">
                     Contact
                   </Link>
                 </li>
                 <li>
-                  <Link href="/track" className="inline-flex min-h-11 items-center text-ui text-night-muted hover:text-night-text hover:underline underline-offset-4">
+                  <Link href="/track" prefetch={false} className="inline-flex min-h-11 items-center text-ui text-night-muted hover:text-night-text hover:underline underline-offset-4">
                     Track order
                   </Link>
                 </li>
                 <li>
-                  <Link href="/styleguide" className="inline-flex min-h-11 items-center text-ui text-night-muted hover:text-night-text hover:underline underline-offset-4">
+                  <Link href="/styleguide" prefetch={false} className="inline-flex min-h-11 items-center text-ui text-night-muted hover:text-night-text hover:underline underline-offset-4">
                     Style guide
                   </Link>
                 </li>
@@ -102,22 +102,22 @@ export function Footer() {
               </h2>
               <ul className="flex flex-col gap-1">
                 <li>
-                  <Link href="/delivery" className="inline-flex min-h-11 items-center text-ui text-night-muted hover:text-night-text hover:underline underline-offset-4">
+                  <Link href="/delivery" prefetch={false} className="inline-flex min-h-11 items-center text-ui text-night-muted hover:text-night-text hover:underline underline-offset-4">
                     Delivery
                   </Link>
                 </li>
                 <li>
-                  <Link href="/returns" className="inline-flex min-h-11 items-center text-ui text-night-muted hover:text-night-text hover:underline underline-offset-4">
+                  <Link href="/returns" prefetch={false} className="inline-flex min-h-11 items-center text-ui text-night-muted hover:text-night-text hover:underline underline-offset-4">
                     Returns
                   </Link>
                 </li>
                 <li>
-                  <Link href="/privacy" className="inline-flex min-h-11 items-center text-ui text-night-muted hover:text-night-text hover:underline underline-offset-4">
+                  <Link href="/privacy" prefetch={false} className="inline-flex min-h-11 items-center text-ui text-night-muted hover:text-night-text hover:underline underline-offset-4">
                     Privacy
                   </Link>
                 </li>
                 <li>
-                  <Link href="/terms" className="inline-flex min-h-11 items-center text-ui text-night-muted hover:text-night-text hover:underline underline-offset-4">
+                  <Link href="/terms" prefetch={false} className="inline-flex min-h-11 items-center text-ui text-night-muted hover:text-night-text hover:underline underline-offset-4">
                     Terms
                   </Link>
                 </li>

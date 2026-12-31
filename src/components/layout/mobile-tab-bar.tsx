@@ -19,7 +19,6 @@ import {
 import { useShop } from "@/components/shop-provider";
 import { RollingNumber } from "@/components/motion/feedback";
 import { markNavHydrated, setTabDirection } from "@/lib/tab-direction";
-import { springJelly } from "@/lib/motion-tokens";
 import { cn } from "@/lib/cn";
 
 const tabs = [
@@ -38,12 +37,14 @@ function getPageTabIndex(pathname: string): number {
 }
 
 const PILL_SPRING = { stiffness: 320, damping: 24, mass: 0.78 };
-const JELLY_SPRING = { stiffness: 420, damping: 16, mass: 0.68 };
+const JELLY_SPRING = { stiffness: 420, damping: 18, mass: 0.7 };
+const BAR_SPRING = { stiffness: 340, damping: 22, mass: 0.76 };
 
 /**
  * Mobile-only iOS-glass bottom navigation bar (< lg only).
- * 5 fixed equal slots so icons never jump. One persistent GPU pill glides smoothly
- * on tap AND supports live elastic jelly thumb-dragging across tabs (including Cart).
+ * - Seamless 5-slot capsule with ZERO per-button border flashes while dragging.
+ * - Inner liquid pill stays cleanly bounded inside the bar.
+ * - Pulling past the left/right edges elastically extends the WHOLE glass bar like iOS.
  * Hidden on /checkout (quietest page) and /products/[slug] (has its own floating Add bar).
  */
 export function MobileTabBar() {
@@ -52,6 +53,7 @@ export function MobileTabBar() {
   const reduced = useReducedMotion();
   const { cartCount, basketBounceKey, wishlist, setCartOpen, cartOpen } = useShop();
 
+  const barRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
   const slotWidthRef = useRef(0);
   const dragStateRef = useRef<{
@@ -66,6 +68,7 @@ export function MobileTabBar() {
   const [dragHoverIdx, setDragHoverIdx] = useState<number | null>(null);
   const [measured, setMeasured] = useState(false);
 
+  // Inner sliding jelly pill (bounded cleanly within 0..maxLeft)
   const rawX = useMotionValue(0);
   const rawScaleX = useMotionValue(1);
   const rawScaleY = useMotionValue(1);
@@ -73,6 +76,15 @@ export function MobileTabBar() {
   const springX = useSpring(rawX, PILL_SPRING);
   const springScaleX = useSpring(rawScaleX, JELLY_SPRING);
   const springScaleY = useSpring(rawScaleY, JELLY_SPRING);
+
+  // Whole-bar iOS rubber-band extend on edge overscroll
+  const barRawX = useMotionValue(0);
+  const barRawScaleX = useMotionValue(1);
+  const barRawScaleY = useMotionValue(1);
+
+  const barSpringX = useSpring(barRawX, BAR_SPRING);
+  const barSpringScaleX = useSpring(barRawScaleX, BAR_SPRING);
+  const barSpringScaleY = useSpring(barRawScaleY, BAR_SPRING);
 
   const hidden =
     pathname.startsWith("/checkout") || pathname.startsWith("/products/");
@@ -105,7 +117,6 @@ export function MobileTabBar() {
     [rawX, springX, restIndex, reduced],
   );
 
-  // Measure immediately before paint and re-measure on resize / orientation change
   useLayoutEffect(() => {
     if (hidden) return;
     syncPillToRest(!measured);
@@ -146,6 +157,11 @@ export function MobileTabBar() {
     if (!st.dragging && Math.abs(dxTotal) > 6) {
       st.dragging = true;
       el.setPointerCapture(e.pointerId);
+      // Clear any focused button inside the bar so no border flashes while scrubbing
+      const active = document.activeElement;
+      if (active instanceof HTMLElement && el.contains(active)) {
+        active.blur();
+      }
     }
     if (!st.dragging) return;
 
@@ -154,22 +170,30 @@ export function MobileTabBar() {
     const maxLeft = sw * 4;
     const desired = e.clientX - rect.left - sw / 2;
 
-    // Soft rubber-band stretch past left/right ends + velocity-based jelly squash
-    let clamped = desired;
-    let stretchX = 1 + Math.min(0.16, Math.abs(dxStep) * 0.008);
-    let squashY = 1 - Math.min(0.11, Math.abs(dxStep) * 0.005);
+    // Keep inner pill cleanly bounded inside the capsule (never pokes out!)
+    const clampedInner = Math.max(0, Math.min(maxLeft, desired));
+    const stretchInner = 1 + Math.min(0.09, Math.abs(dxStep) * 0.005);
+    const squashInner = 1 - Math.min(0.06, Math.abs(dxStep) * 0.003);
+
+    // Whole glass bar gently extends & leans outward past left/right edge like iOS
+    let nextBarX = 0;
+    let nextBarScaleX = 1;
+    let nextBarScaleY = 1;
 
     if (desired < 0) {
-      clamped = desired * 0.1;
       const pull = Math.min(1, Math.abs(desired) / (sw * 1.4));
-      stretchX = Math.max(stretchX, 1 + pull * 0.14);
-      squashY = Math.min(squashY, 1 - pull * 0.1);
+      if (barRef.current) barRef.current.style.transformOrigin = "right center";
+      nextBarX = -pull * 7;
+      nextBarScaleX = 1 + pull * 0.045;
+      nextBarScaleY = 1 - pull * 0.025;
     } else if (desired > maxLeft) {
-      const over = desired - maxLeft;
-      clamped = maxLeft + over * 0.1;
-      const pull = Math.min(1, over / (sw * 1.4));
-      stretchX = Math.max(stretchX, 1 + pull * 0.14);
-      squashY = Math.min(squashY, 1 - pull * 0.1);
+      const pull = Math.min(1, (desired - maxLeft) / (sw * 1.4));
+      if (barRef.current) barRef.current.style.transformOrigin = "left center";
+      nextBarX = pull * 7;
+      nextBarScaleX = 1 + pull * 0.045;
+      nextBarScaleY = 1 - pull * 0.025;
+    } else if (barRef.current) {
+      barRef.current.style.transformOrigin = "center center";
     }
 
     const nearest = Math.max(0, Math.min(4, Math.round(desired / sw)));
@@ -180,9 +204,12 @@ export function MobileTabBar() {
       rawX.jump(nearest * sw);
       springX.jump(nearest * sw);
     } else {
-      rawX.set(clamped);
-      rawScaleX.set(stretchX);
-      rawScaleY.set(squashY);
+      rawX.set(clampedInner);
+      rawScaleX.set(stretchInner);
+      rawScaleY.set(squashInner);
+      barRawX.set(nextBarX);
+      barRawScaleX.set(nextBarScaleX);
+      barRawScaleY.set(nextBarScaleY);
     }
   }
 
@@ -201,6 +228,9 @@ export function MobileTabBar() {
 
     rawScaleX.set(1);
     rawScaleY.set(1);
+    barRawX.set(0);
+    barRawScaleX.set(1);
+    barRawScaleY.set(1);
     setDragHoverIdx(null);
 
     if (!wasDragging) return;
@@ -216,7 +246,6 @@ export function MobileTabBar() {
       return;
     }
 
-    // Snap pill elastically to target slot and trigger matching navigation / drawer
     rawX.set(targetIdx * sw);
 
     if (targetIdx === 4) {
@@ -245,7 +274,16 @@ export function MobileTabBar() {
       aria-label="Mobile quick navigation"
       className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center px-3 pb-[max(0.65rem,env(safe-area-inset-bottom))] lg:hidden"
     >
-      <div className="ios-glass pointer-events-auto relative w-full max-w-[28rem] rounded-full p-1.5 select-none sm:max-w-[34rem]">
+      <motion.div
+        ref={barRef}
+        style={{
+          x: reduced ? 0 : barSpringX,
+          scaleX: reduced ? 1 : barSpringScaleX,
+          scaleY: reduced ? 1 : barSpringScaleY,
+          transformOrigin: "center center",
+        }}
+        className="ios-glass pointer-events-auto relative w-full max-w-[28rem] rounded-full p-1.5 select-none will-change-transform sm:max-w-[34rem]"
+      >
         <div
           ref={trackRef}
           onPointerDown={handlePointerDown}
@@ -254,7 +292,7 @@ export function MobileTabBar() {
           onPointerCancel={(e) => finishDrag(e, true)}
           className="relative grid touch-pan-y grid-cols-5 items-center"
         >
-          {/* Single persistent GPU-only elastic liquid pill — follows finger & springs cleanly */}
+          {/* Single persistent GPU-only bounded jelly pill — zero border flash */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0"
@@ -302,7 +340,7 @@ export function MobileTabBar() {
                 }
                 aria-current={pageTabIndex === idx && !cartOpen ? "page" : undefined}
                 className={cn(
-                  "tap-control relative z-10 flex min-h-12 min-w-11 items-center justify-center gap-1.5 rounded-full px-1 text-ui font-semibold whitespace-nowrap transition-colors duration-200 sm:px-2",
+                  "tab-slot relative z-10 flex min-h-12 min-w-11 items-center justify-center gap-1.5 rounded-full px-1 text-ui font-semibold whitespace-nowrap sm:px-2",
                   isActive ? "text-button-text" : "text-ink hover:text-button",
                 )}
               >
@@ -330,8 +368,8 @@ export function MobileTabBar() {
             );
           })}
 
-          {/* Cart drawer tab — shares the exact same draggable jelly pill! */}
-          <motion.button
+          {/* Cart drawer tab — shares the exact same bounded jelly pill */}
+          <button
             type="button"
             onClick={() => {
               if (suppressClickRef.current) return;
@@ -339,10 +377,8 @@ export function MobileTabBar() {
             }}
             aria-label={`Open cart, ${cartCount} items`}
             aria-expanded={cartOpen}
-            whileTap={reduced ? undefined : { scaleX: 1.08, scaleY: 0.92 }}
-            transition={springJelly}
             className={cn(
-              "tap-control relative z-10 flex min-h-12 min-w-11 cursor-pointer items-center justify-center gap-0.5 rounded-full px-0.5 text-ui font-semibold whitespace-nowrap transition-colors duration-200 sm:gap-1.5 sm:px-2",
+              "tab-slot relative z-10 flex min-h-12 min-w-11 cursor-pointer items-center justify-center gap-0.5 rounded-full px-0.5 text-ui font-semibold whitespace-nowrap sm:gap-1.5 sm:px-2",
               visualActiveIndex === 4
                 ? "text-button-text"
                 : "text-ink hover:text-button",
@@ -373,9 +409,9 @@ export function MobileTabBar() {
             >
               <RollingNumber value={cartCount} />
             </span>
-          </motion.button>
+          </button>
         </div>
-      </div>
+      </motion.div>
     </nav>
   );
 }

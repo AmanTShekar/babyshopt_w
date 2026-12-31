@@ -12,7 +12,6 @@ import { RollingNumber } from "@/components/motion/feedback";
 import { MoonLogoMark } from "@/components/brand/logo-marks";
 import { markNavHydrated, setTabDirection } from "@/lib/tab-direction";
 import {
-  springGlide,
   springJelly,
   springLiquid,
   transitionExitQuick,
@@ -140,7 +139,7 @@ export function Navbar() {
         <LayoutGroup id="navbar-liquid">
           <div
             className={cn(
-              "ios-glass mx-auto flex h-14 max-w-[72rem] items-center justify-between gap-1.5 rounded-full px-1.5 transition-[background-color,border-color] duration-[var(--duration-ui)] ease-[var(--ease-soft)] sm:h-16 sm:gap-2.5 sm:px-3",
+              "ios-glass relative mx-auto flex h-14 max-w-[72rem] items-center justify-between gap-1.5 rounded-full px-1.5 transition-[background-color,border-color] duration-[var(--duration-ui)] ease-[var(--ease-soft)] sm:h-16 sm:gap-2.5 sm:px-3",
               scrolled && "border-line-strong/80",
             )}
           >
@@ -162,7 +161,7 @@ export function Navbar() {
               href="/"
               prefetch={true}
               aria-current={pathname === "/" ? "page" : undefined}
-              className="group inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full pr-1.5 sm:gap-2.5"
+              className="group absolute left-1/2 inline-flex min-h-11 shrink-0 -translate-x-1/2 items-center gap-1.5 rounded-full px-1.5 sm:gap-2.5 lg:static lg:translate-x-0 lg:px-0 lg:pr-1.5"
             >
               <motion.span
                 whileHover={reduced ? undefined : { rotate: -8, scale: 1.06 }}
@@ -175,7 +174,7 @@ export function Navbar() {
               <span
                 className={cn(
                   "font-display text-lg font-medium tracking-[-0.015em] whitespace-nowrap text-ink",
-                  hideBottomBar && "hidden min-[380px]:inline",
+                  hideBottomBar && "hidden min-[410px]:inline",
                 )}
               >
                 {shopConfig.name}
@@ -464,94 +463,115 @@ export function Navbar() {
 
             <motion.nav
               aria-label="Mobile menu"
-              initial={reduced ? { opacity: 0 } : { x: "-100%" }}
-              animate={reduced ? { opacity: 1 } : { x: 0 }}
-              exit={reduced ? { opacity: 0 } : { x: "-100%" }}
-              transition={reduced ? { duration: 0.1 } : springGlide}
-              className="relative z-10 flex h-full w-[min(21rem,86vw)] flex-col overflow-y-auto border-r border-line bg-surface-elevated p-5 shadow-tinted-lg"
+              initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.78, x: -24, y: -16 }}
+              animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1, x: 0, y: 0 }}
+              exit={
+                reduced
+                  ? { opacity: 0 }
+                  : { opacity: 0, scale: 0.82, x: -20, y: -12, transition: transitionExitQuick }
+              }
+              transition={reduced ? { duration: 0.1 } : springLiquid}
+              style={{ transformOrigin: "32px 32px" }}
+              className="relative z-10 flex h-full w-[min(22rem,88vw)] flex-row overflow-hidden rounded-r-[var(--radius-card)] border-r border-line bg-surface-elevated shadow-tinted-lg"
             >
-              <div className="mb-5 flex items-center justify-between gap-3 border-b-2 border-dashed border-line pb-4">
-                <Link
-                  href="/"
-                  onClick={() => setMenuOpen(false)}
-                  className="flex items-center gap-2.5"
-                >
-                  <MoonLogoMark variant="crescent" />
-                  <span className="font-display text-lg font-medium text-ink">
-                    {shopConfig.name}
-                  </span>
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => setMenuOpen(false)}
-                  aria-label="Close menu"
-                  className="tap-control inline-flex h-11 w-11 min-w-11 cursor-pointer items-center justify-center rounded-full border border-line bg-surface text-ink hover:bg-line"
-                >
-                  <X className="h-5 w-5" aria-hidden="true" />
-                </button>
-              </div>
+              <div className="flex min-w-0 flex-1 flex-col overflow-y-auto p-5">
+                <div className="mb-5 flex items-center justify-between gap-3 border-b-2 border-dashed border-line pb-4">
+                  <Link
+                    href="/"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex items-center gap-2.5"
+                  >
+                    <MoonLogoMark variant="crescent" className="h-9 w-9" />
+                    <span className="font-display text-lg font-medium text-ink">
+                      {shopConfig.name}
+                    </span>
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => setMenuOpen(false)}
+                    aria-label="Close menu"
+                    className="tap-control inline-flex h-11 w-11 min-w-11 cursor-pointer items-center justify-center rounded-full border border-line bg-surface text-ink hover:bg-line"
+                  >
+                    <X className="h-5 w-5" aria-hidden="true" />
+                  </button>
+                </div>
 
-              <div className="flex flex-col gap-1">
-                {primaryLinks.map((link) => {
-                  const active = isActive(link.href);
-                  return (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      onClick={() => setMenuOpen(false)}
-                      aria-current={active ? "page" : undefined}
-                      className={cn(
-                        "tap-control flex min-h-12 items-center rounded-full px-5 text-base font-semibold transition-colors",
-                        active ? "bg-button text-button-text" : "text-ink hover:bg-surface",
-                      )}
-                    >
-                      {link.label}
-                    </Link>
-                  );
-                })}
-              </div>
-
-              <div className="mt-5 border-t border-line pt-4">
-                <p className="mb-2 px-4 text-ui font-semibold text-ink-secondary">
-                  Categories
-                </p>
                 <div className="flex flex-col gap-1">
-                  {categories.map((cat) => {
-                    const href = `/shop/${cat.slug}`;
-                    const active = pathname === href;
+                  {primaryLinks.map((link) => {
+                    const active = isActive(link.href);
                     return (
                       <Link
-                        key={cat.slug}
-                        href={href}
+                        key={link.href}
+                        href={link.href}
+                        prefetch={true}
                         onClick={() => setMenuOpen(false)}
                         aria-current={active ? "page" : undefined}
                         className={cn(
-                          "tap-control flex min-h-11 items-center rounded-full px-4 text-ui font-medium",
-                          active
-                            ? "bg-surface text-button font-semibold"
-                            : "text-ink hover:bg-surface",
+                          "tap-control flex min-h-12 items-center rounded-full px-5 text-base font-semibold transition-colors",
+                          active ? "bg-button text-button-text" : "text-ink hover:bg-surface",
                         )}
                       >
-                        {cat.name}
+                        {link.label}
                       </Link>
                     );
                   })}
                 </div>
+
+                <div className="mt-5 border-t border-line pt-4">
+                  <p className="mb-2 px-4 text-ui font-semibold text-ink-secondary">
+                    Categories
+                  </p>
+                  <div className="flex flex-col gap-1">
+                    {categories.map((cat) => {
+                      const href = `/shop/${cat.slug}`;
+                      const active = pathname === href;
+                      return (
+                        <Link
+                          key={cat.slug}
+                          href={href}
+                          onClick={() => setMenuOpen(false)}
+                          aria-current={active ? "page" : undefined}
+                          className={cn(
+                            "tap-control flex min-h-11 items-center rounded-full px-4 text-ui font-medium",
+                            active
+                              ? "bg-surface text-button font-semibold"
+                              : "text-ink hover:bg-surface",
+                          )}
+                        >
+                          {cat.name}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="mt-5 border-t border-line pt-4">
+                  <div className="flex flex-col gap-1">
+                    {drawerExtraLinks.map((link) => (
+                      <Link
+                        key={link.href}
+                        href={link.href}
+                        onClick={() => setMenuOpen(false)}
+                        className="tap-control flex min-h-11 items-center rounded-full px-4 text-ui font-medium text-ink hover:bg-surface"
+                      >
+                        {link.label}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
               </div>
 
-              <div className="mt-5 border-t border-line pt-4">
-                <div className="flex flex-col gap-1">
-                  {drawerExtraLinks.map((link) => (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      onClick={() => setMenuOpen(false)}
-                      className="tap-control flex min-h-11 items-center rounded-full px-4 text-ui font-medium text-ink hover:bg-surface"
-                    >
-                      {link.label}
-                    </Link>
-                  ))}
-                </div>
+              {/* Boutique sideways brand logo ribbon along the drawer's outer edge */}
+              <div
+                aria-hidden="true"
+                className="flex w-12 shrink-0 flex-col items-center justify-center gap-3 border-l-2 border-dashed border-line bg-surface/70 py-6"
+              >
+                <span className="rotate-180 font-display text-ui font-medium tracking-[0.04em] whitespace-nowrap text-ink-secondary [writing-mode:vertical-rl]">
+                  {shopConfig.name}
+                </span>
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center [&_svg]:h-8 [&_svg]:w-8">
+                  <MoonLogoMark variant="crescent" className="opacity-95" />
+                </span>
               </div>
             </motion.nav>
           </div>

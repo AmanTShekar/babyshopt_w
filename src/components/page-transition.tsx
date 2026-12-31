@@ -23,10 +23,10 @@ export function PageTransition({ children }: { children: ReactNode }) {
 
   const initial = navigated
     ? dir === 1
-      ? { opacity: 0.84, x: 24, y: 4, scale: 0.994 }
+      ? { opacity: 0.78, x: 32, y: 0, scale: 0.994 }
       : dir === -1
-        ? { opacity: 0.84, x: -24, y: 4, scale: 0.994 }
-        : { opacity: 0.86, x: 0, y: 14, scale: 0.992 }
+        ? { opacity: 0.78, x: -32, y: 0, scale: 0.994 }
+        : { opacity: 0.82, x: 0, y: 16, scale: 0.992 }
     : { opacity: 1, x: 0, y: 0, scale: 1 };
 
   const cloudFrom = dir === -1 ? "-18%" : "18%";
@@ -39,7 +39,7 @@ export function PageTransition({ children }: { children: ReactNode }) {
         animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
         transition={
           navigated
-            ? { duration: 0.34, ease: [0.22, 1, 0.36, 1] }
+            ? { duration: 0.38, ease: [0.22, 1, 0.36, 1] }
             : { duration: 0 }
         }
         className="flex flex-1 flex-col will-change-[transform,opacity]"

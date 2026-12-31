@@ -227,6 +227,17 @@
     transform: scaleX(1.07) scaleY(0.9);
   }
 
+  /* Seamless bottom-tab slot: no inner seam shadows or active border flashes during jelly drag */
+  .tab-slot {
+    min-height: var(--tap-min);
+    -webkit-tap-highlight-color: transparent;
+    transition: color var(--duration-tap) var(--ease-soft);
+  }
+
+  .tab-slot:focus:not(:focus-visible) {
+    outline: none;
+  }
+
   /* Subtle plush silicone pill sheen (hue 265 only) */
   .toy-pill {
     box-shadow:
@@ -286,6 +297,20 @@
   .animate-mobile-sway {
     transform-origin: 50% 6%;
     animation: nest-mobile-sway 3.6s ease-in-out infinite;
+  }
+
+  .animate-mobile-bob-a {
+    animation: nest-mobile-bob 2.6s ease-in-out infinite;
+  }
+
+  .animate-mobile-bob-b {
+    animation: nest-mobile-bob 3.1s ease-in-out infinite;
+    animation-delay: -1.1s;
+  }
+
+  .animate-mobile-bob-c {
+    animation: nest-mobile-bob 2.9s ease-in-out infinite;
+    animation-delay: -2s;
   }
 
   .animate-block-hop {
@@ -375,6 +400,16 @@
   }
   50% {
     transform: rotate(3deg);
+  }
+}
+
+@keyframes nest-mobile-bob {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
   }
 }
 
