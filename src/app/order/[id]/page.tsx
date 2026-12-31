@@ -38,7 +38,9 @@ function OrderPlacedInner({
             description="For privacy, use Track an order with your order number and phone number."
             action={
               <div className="flex flex-wrap justify-center gap-3">
-                <ButtonLink href="/track">Track an order</ButtonLink>
+                <ButtonLink href={`/track?order=${encodeURIComponent(id)}`}>
+                  Track this order
+                </ButtonLink>
                 <ButtonLink href="/shop" variant="secondary">
                   Browse shop
                 </ButtonLink>

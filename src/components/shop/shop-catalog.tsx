@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { SlidersHorizontal } from "lucide-react";
 import {
@@ -12,12 +13,16 @@ import { ProductCard } from "@/components/product/product-card";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import {
-  BottomSheet,
   OriginMenu,
   SkeletonHandoff,
   SleepingBearEmpty,
   TabPillGlide,
 } from "@/components/motion";
+
+const LazyBottomSheet = dynamic(
+  () => import("@/components/motion/overlays").then((m) => m.BottomSheet),
+  { ssr: false },
+);
 
 const priceOptions = [
   { value: 0, label: "All prices" },
@@ -37,6 +42,7 @@ export function ShopCatalogClient() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [sheetEverOpened, setSheetEverOpened] = useState(false);
   const filterBtnRef = useRef<HTMLButtonElement | null>(null);
 
   const category = searchParams.get("category") ?? "all";
@@ -103,7 +109,10 @@ export function ShopCatalogClient() {
             ref={filterBtnRef}
             variant="soft"
             size="sm"
-            onClick={() => setSheetOpen(true)}
+            onClick={() => {
+              setSheetEverOpened(true);
+              setSheetOpen(true);
+            }}
             className="lg:hidden"
           >
             <SlidersHorizontal className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -198,60 +207,62 @@ export function ShopCatalogClient() {
         )}
       </SkeletonHandoff>
 
-      {/* Mobile Filters Bottom Sheet */}
-      <BottomSheet
-        open={sheetOpen}
-        onClose={() => setSheetOpen(false)}
-        title="Filters"
-        triggerRef={filterBtnRef}
-      >
-        <div className="flex flex-col gap-6">
-          <div className="flex flex-col gap-3">
-            <h3 className="font-display text-lg font-medium text-ink">Age</h3>
-            <div className="flex flex-wrap gap-2">
-              <Chip
-                selected={age === "all"}
-                onClick={() => updateParams({ age: "all" })}
-              >
-                All ages
-              </Chip>
-              {ageGroups.map((group) => (
+      {/* Mobile Filters Bottom Sheet (lazy-loaded on first tap) */}
+      {sheetEverOpened && (
+        <LazyBottomSheet
+          open={sheetOpen}
+          onClose={() => setSheetOpen(false)}
+          title="Filters"
+          triggerRef={filterBtnRef}
+        >
+          <div className="flex flex-col gap-6">
+            <div className="flex flex-col gap-3">
+              <h3 className="font-display text-lg font-medium text-ink">Age</h3>
+              <div className="flex flex-wrap gap-2">
                 <Chip
-                  key={group.id}
-                  selected={age === group.id}
-                  onClick={() => updateParams({ age: group.id })}
+                  selected={age === "all"}
+                  onClick={() => updateParams({ age: "all" })}
                 >
-                  {group.label}
+                  All ages
                 </Chip>
-              ))}
+                {ageGroups.map((group) => (
+                  <Chip
+                    key={group.id}
+                    selected={age === group.id}
+                    onClick={() => updateParams({ age: group.id })}
+                  >
+                    {group.label}
+                  </Chip>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-3 border-t border-line pt-5">
+              <h3 className="font-display text-lg font-medium text-ink">Price</h3>
+              <div className="flex flex-wrap gap-2">
+                {priceOptions.map((opt) => (
+                  <Chip
+                    key={opt.value}
+                    selected={maxPrice === opt.value}
+                    onClick={() => updateParams({ maxPrice: String(opt.value) })}
+                  >
+                    {opt.label}
+                  </Chip>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3 border-t border-line pt-5">
+              <Button fullWidth onClick={() => setSheetOpen(false)}>
+                Show {filtered.length} {filtered.length === 1 ? "item" : "items"}
+              </Button>
+              <Button variant="secondary" onClick={clearFilters}>
+                Clear
+              </Button>
             </div>
           </div>
-
-          <div className="flex flex-col gap-3 border-t border-line pt-5">
-            <h3 className="font-display text-lg font-medium text-ink">Price</h3>
-            <div className="flex flex-wrap gap-2">
-              {priceOptions.map((opt) => (
-                <Chip
-                  key={opt.value}
-                  selected={maxPrice === opt.value}
-                  onClick={() => updateParams({ maxPrice: String(opt.value) })}
-                >
-                  {opt.label}
-                </Chip>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3 border-t border-line pt-5">
-            <Button fullWidth onClick={() => setSheetOpen(false)}>
-              Show {filtered.length} {filtered.length === 1 ? "item" : "items"}
-            </Button>
-            <Button variant="secondary" onClick={clearFilters}>
-              Clear
-            </Button>
-          </div>
-        </div>
-      </BottomSheet>
+        </LazyBottomSheet>
+      )}
     </div>
   );
 }

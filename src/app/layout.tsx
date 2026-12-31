@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { Fredoka, Nunito } from "next/font/google";
 import { MotionProvider } from "@/components/motion-provider";
 import { DeviceTierEffect } from "@/components/device-tier-effect";
+import { ServiceWorkerRegister } from "@/components/sw-register";
 import { ShopProvider } from "@/components/shop-provider";
 import { Navbar } from "@/components/layout/navbar";
 import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
@@ -59,6 +60,7 @@ export default function RootLayout({
         </a>
         <MotionProvider>
           <DeviceTierEffect />
+          <ServiceWorkerRegister />
           <ShopProvider>
             <Suspense fallback={<div className="sticky top-0 z-30 h-[4.25rem] w-full bg-page/90 lg:h-20" />}>
               <Navbar />

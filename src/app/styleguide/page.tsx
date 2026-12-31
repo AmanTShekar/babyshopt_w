@@ -18,6 +18,7 @@ export const metadata: Metadata = {
   description:
     "Design tokens, typography, buttons, inputs, product card, and signature interactions.",
   alternates: { canonical: "/styleguide" },
+  robots: { index: false, follow: false },
 };
 
 const coreSwatches = [

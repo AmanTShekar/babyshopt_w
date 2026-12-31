@@ -437,15 +437,24 @@
 
 /* Progressive device-tier overrides */
 html[data-perf="rich"] .ios-glass {
-  background-color: oklch(0.992 0.006 265 / 0.86);
-  -webkit-backdrop-filter: saturate(150%) blur(12px);
-  backdrop-filter: saturate(150%) blur(12px);
+  background-color: oklch(0.992 0.006 265 / 0.88);
+  -webkit-backdrop-filter: saturate(145%) blur(8px);
+  backdrop-filter: saturate(145%) blur(8px);
 }
 
 html[data-perf="lite"] .ios-glass {
   background-color: var(--color-surface-elevated);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .ios-glass,
+  html[data-perf="rich"] .ios-glass {
+    background-color: var(--color-surface-elevated);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 /* Lite tier (Save-Data, low-core/RAM, or 2G): pause continuous ambient loops to save CPU & battery */

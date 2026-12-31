@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   description:
     "Compare two hero directions and three stitched-moon logo wordmark options.",
   alternates: { canonical: "/directions" },
+  robots: { index: false, follow: false },
 };
 
 export default function DirectionsPage() {
