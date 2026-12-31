@@ -253,9 +253,10 @@
       var(--shadow-sm);
   }
 
-  /* Calm iOS-style frosted pearl/glass surface (hue 265).
-   * Mobile skips expensive backdrop-filter readbacks so 4x-throttled phones hold ~60fps (~6.8ms frames).
-   * Desktop (lg+) adds soft frosted blur where GPUs have headroom. */
+  /* Progressive device-aware glass surface (hue 265).
+   * Default/balanced: crisp specular pearl (zero heavy blur readback on mid-range phones).
+   * Rich (strong devices / desktop): full translucent frosted blur.
+   * Lite (Save-Data, <=2 cores, <=2GB RAM, reduced-motion): solid calm surface, zero ambient loops. */
   .ios-glass {
     background-color: oklch(0.994 0.005 265 / 0.94);
     border: 1px solid oklch(0.88 0.04 265 / 0.9);
@@ -263,14 +264,6 @@
       inset 0 1.5px 0 oklch(1 0 0 / 0.92),
       inset 0 -1px 0 oklch(0.45 0.12 265 / 0.08),
       var(--shadow-lg);
-  }
-
-  @media (min-width: 1024px) {
-    .ios-glass {
-      background-color: oklch(0.992 0.006 265 / 0.86);
-      backdrop-filter: saturate(150%) blur(10px);
-      -webkit-backdrop-filter: saturate(150%) blur(10px);
-    }
   }
 
   .ios-glass-pill {
@@ -440,6 +433,30 @@
   50% {
     transform: scaleY(1.03);
   }
+}
+
+/* Progressive device-tier overrides */
+html[data-perf="rich"] .ios-glass {
+  background-color: oklch(0.992 0.006 265 / 0.86);
+  -webkit-backdrop-filter: saturate(150%) blur(12px);
+  backdrop-filter: saturate(150%) blur(12px);
+}
+
+html[data-perf="lite"] .ios-glass {
+  background-color: var(--color-surface-elevated);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Lite tier (Save-Data, low-core/RAM, or 2G): pause continuous ambient loops to save CPU & battery */
+html[data-perf="lite"] .animate-cloud-drift,
+html[data-perf="lite"] .animate-star-twinkle,
+html[data-perf="lite"] .animate-mobile-sway,
+html[data-perf="lite"] .animate-mobile-bob-a,
+html[data-perf="lite"] .animate-mobile-bob-b,
+html[data-perf="lite"] .animate-mobile-bob-c,
+html[data-perf="lite"] .animate-bear-breathe {
+  animation: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

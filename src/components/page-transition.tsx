@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { consumeRouteTransition } from "@/lib/tab-direction";
+import { getActiveDeviceTier } from "@/lib/device-tier";
 
 /**
  * Baby-themed GPU-only page-swap transition (transform + opacity only).
@@ -13,9 +14,12 @@ import { consumeRouteTransition } from "@/lib/tab-direction";
 export function PageTransition({ children }: { children: ReactNode }) {
   const reduced = useReducedMotion();
   const [transition] = useState(() => consumeRouteTransition());
-  const [showClouds, setShowClouds] = useState(() => transition.navigated);
+  const [tier] = useState(() => getActiveDeviceTier());
+  const [showClouds, setShowClouds] = useState(
+    () => transition.navigated && tier !== "lite",
+  );
 
-  if (reduced) {
+  if (reduced || tier === "lite") {
     return <>{children}</>;
   }
 

@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { Fredoka, Nunito } from "next/font/google";
 import { MotionProvider } from "@/components/motion-provider";
+import { DeviceTierEffect } from "@/components/device-tier-effect";
 import { ShopProvider } from "@/components/shop-provider";
 import { Navbar } from "@/components/layout/navbar";
 import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
@@ -57,6 +58,7 @@ export default function RootLayout({
           Skip to content
         </a>
         <MotionProvider>
+          <DeviceTierEffect />
           <ShopProvider>
             <Suspense fallback={<div className="sticky top-0 z-30 h-20 w-full bg-page/80" />}>
               <Navbar />
