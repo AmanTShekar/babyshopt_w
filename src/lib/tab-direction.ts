@@ -1,6 +1,7 @@
 /**
- * Client-side navigation direction between bottom tabs (Home, Shop, Find, Saved).
- * Always returns 0 on SSR and initial hydration so there are zero hydration mismatches.
+ * Tracks client-side route navigation direction and whether initial hydration finished.
+ * Initial SSR and hydration always return { navigated: false, dir: 0 } so first paint / LCP
+ * stays instant with zero cloud overlay and zero hydration mismatch.
  */
 let hasHydrated = false;
 let pendingDir: -1 | 0 | 1 = 0;
@@ -13,9 +14,12 @@ export function setTabDirection(dir: -1 | 0 | 1): void {
   pendingDir = dir;
 }
 
-export function consumeTabDirection(): -1 | 0 | 1 {
-  if (!hasHydrated) return 0;
+export function consumeRouteTransition(): {
+  navigated: boolean;
+  dir: -1 | 0 | 1;
+} {
+  if (!hasHydrated) return { navigated: false, dir: 0 };
   const dir = pendingDir;
   pendingDir = 0;
-  return dir;
+  return { navigated: true, dir };
 }

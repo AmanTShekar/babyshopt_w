@@ -1,37 +1,108 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { motion, useReducedMotion } from "motion/react";
-import { consumeTabDirection } from "@/lib/tab-direction";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { consumeRouteTransition } from "@/lib/tab-direction";
 
 /**
- * Lightweight GPU-only page-swap transition (transform + opacity only).
- * Slides side to side smoothly when switching between bottom tabs (Home, Shop, Find, Saved),
- * and uses a gentle upward fade for other routes. Zero hydration mismatch.
+ * Baby-themed GPU-only page-swap transition (transform + opacity only).
+ * Persistent Navbar, MobileTabBar, CartDrawer, and Footer stay mounted inside layout.tsx.
+ * On client route changes, soft pastel hue-265 clouds drift gently BEHIND the sticky bars (z-20)
+ * while the new page glides up or sideways. Never delays initial SSR/LCP paint.
  */
 export function PageTransition({ children }: { children: ReactNode }) {
   const reduced = useReducedMotion();
-  const [dir] = useState<-1 | 0 | 1>(() => consumeTabDirection());
+  const [transition] = useState(() => consumeRouteTransition());
+  const [showClouds, setShowClouds] = useState(() => transition.navigated);
 
   if (reduced) {
     return <>{children}</>;
   }
 
-  const initial =
-    dir === 1
-      ? { opacity: 0.85, x: 20 }
+  const { navigated, dir } = transition;
+
+  const initial = navigated
+    ? dir === 1
+      ? { opacity: 0.84, x: 24, y: 4, scale: 0.994 }
       : dir === -1
-        ? { opacity: 0.85, x: -20 }
-        : { opacity: 0.9, y: 8 };
+        ? { opacity: 0.84, x: -24, y: 4, scale: 0.994 }
+        : { opacity: 0.86, x: 0, y: 14, scale: 0.992 }
+    : { opacity: 1, x: 0, y: 0, scale: 1 };
+
+  const cloudFrom = dir === -1 ? "-18%" : "18%";
+  const cloudTo = dir === -1 ? "118%" : "-118%";
 
   return (
-    <motion.div
-      initial={initial}
-      animate={{ opacity: 1, x: 0, y: 0 }}
-      transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
-      className="flex flex-1 flex-col overflow-x-clip will-change-[transform,opacity]"
-    >
-      {children}
-    </motion.div>
+    <div className="relative flex flex-1 flex-col overflow-x-clip">
+      <motion.div
+        initial={initial}
+        animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+        transition={
+          navigated
+            ? { duration: 0.34, ease: [0.22, 1, 0.36, 1] }
+            : { duration: 0 }
+        }
+        className="flex flex-1 flex-col will-change-[transform,opacity]"
+      >
+        {children}
+      </motion.div>
+
+      <AnimatePresence>
+        {showClouds && (
+          <motion.div
+            key="baby-cloud-pass"
+            aria-hidden="true"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: [0, 0.9, 0] }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.56, times: [0, 0.32, 1], ease: [0.22, 1, 0.36, 1] }}
+            onAnimationComplete={() => setShowClouds(false)}
+            className="pointer-events-none fixed inset-0 z-20 overflow-hidden"
+          >
+            {/* Soft upper drifting baby cloud */}
+            <motion.svg
+              viewBox="0 0 420 150"
+              fill="none"
+              initial={{ x: cloudFrom, y: -6, scale: 0.96 }}
+              animate={{ x: cloudTo, y: 8, scale: 1.04 }}
+              transition={{ duration: 0.56, ease: [0.22, 1, 0.36, 1] }}
+              className="absolute top-[14svh] left-0 w-[min(26rem,82vw)] drop-shadow-[0_12px_28px_oklch(0.45_0.12_265/0.12)]"
+            >
+              <path
+                d="M72 126h268a44 44 0 0 0 6-87.6A66 66 0 0 0 218 24a52 52 0 0 0-92 22A40 40 0 0 0 72 126Z"
+                fill="oklch(0.955 0.025 265 / 0.88)"
+                stroke="oklch(0.76 0.065 265 / 0.68)"
+                strokeWidth="2"
+              />
+              <circle cx="152" cy="68" r="3.5" fill="oklch(0.68 0.11 265 / 0.62)" />
+              <circle cx="290" cy="82" r="2.8" fill="oklch(0.68 0.11 265 / 0.56)" />
+            </motion.svg>
+
+            {/* Softer lower trailing cloud wisp */}
+            <motion.svg
+              viewBox="0 0 360 124"
+              fill="none"
+              initial={{ x: dir === -1 ? "110%" : "-28%", y: 10 }}
+              animate={{ x: dir === -1 ? "-110%" : "112%", y: -6 }}
+              transition={{ duration: 0.58, ease: [0.22, 1, 0.36, 1] }}
+              className="absolute bottom-[16svh] left-0 w-[min(22rem,76vw)]"
+            >
+              <path
+                d="M60 104h236a36 36 0 0 0 4-71.5A54 54 0 0 0 186 22a42 42 0 0 0-76 18A32 32 0 0 0 60 104Z"
+                fill="oklch(0.94 0.032 265 / 0.82)"
+                stroke="oklch(0.76 0.065 265 / 0.58)"
+                strokeWidth="1.8"
+              />
+              <path
+                d="M112 62v6M109 65h6M248 56v5M245.5 58.5h5"
+                stroke="oklch(0.62 0.1 265 / 0.55)"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              />
+            </motion.svg>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }

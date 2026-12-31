@@ -10,6 +10,7 @@ import { categories } from "@/data/catalog";
 import { useShop } from "@/components/shop-provider";
 import { RollingNumber } from "@/components/motion/feedback";
 import { MoonLogoMark } from "@/components/brand/logo-marks";
+import { markNavHydrated, setTabDirection } from "@/lib/tab-direction";
 import {
   springGlide,
   springJelly,
@@ -19,6 +20,7 @@ import {
 import { cn } from "@/lib/cn";
 
 const primaryLinks = [
+  { href: "/", label: "Home" },
   { href: "/shop", label: "Shop" },
   { href: "/shop/gifts", label: "Gifts" },
   { href: "/about", label: "About" },
@@ -53,6 +55,10 @@ export function Navbar() {
   // On routes where MobileTabBar hides (checkout & product detail), keep Cart visible top-right on phones
   const hideBottomBar =
     pathname.startsWith("/checkout") || pathname.startsWith("/products/");
+
+  useEffect(() => {
+    markNavHydrated();
+  }, []);
 
   useEffect(() => {
     if (!mobileSearchOpen) return;
@@ -134,7 +140,7 @@ export function Navbar() {
         <LayoutGroup id="navbar-liquid">
           <div
             className={cn(
-              "ios-glass mx-auto flex h-14 max-w-[70rem] items-center justify-between gap-1.5 rounded-full px-1.5 transition-[background-color,border-color] duration-[var(--duration-ui)] ease-[var(--ease-soft)] sm:h-16 sm:gap-2.5 sm:px-3",
+              "ios-glass mx-auto flex h-14 max-w-[72rem] items-center justify-between gap-1.5 rounded-full px-1.5 transition-[background-color,border-color] duration-[var(--duration-ui)] ease-[var(--ease-soft)] sm:h-16 sm:gap-2.5 sm:px-3",
               scrolled && "border-line-strong/80",
             )}
           >
@@ -177,7 +183,7 @@ export function Navbar() {
             </Link>
           </div>
 
-          {/* Center: Minimal desktop 3-link pill rail (glides smoothly like liquid when search opens) */}
+          {/* Center: Minimal desktop 4-link pill rail (Home, Shop, Gifts, About) with smooth pill shift */}
           <motion.nav
             layout="position"
             transition={liquidTransition}
@@ -188,12 +194,13 @@ export function Navbar() {
             }
             aria-label="Main navigation"
             className={cn(
-              "hidden items-center gap-1 rounded-full bg-surface/85 p-1 lg:flex",
+              "hidden items-center gap-0.5 rounded-full bg-surface/85 p-1 lg:flex xl:gap-1",
               searchExpanded && "gap-0.5",
             )}
           >
             {primaryLinks.map((link, idx) => {
               const active = isActive(link.href);
+              const currentIdx = primaryLinks.findIndex((item) => isActive(item.href));
               return (
                 <motion.div
                   key={link.href}
@@ -203,16 +210,23 @@ export function Navbar() {
                     reduced
                       ? undefined
                       : searchExpanded
-                        ? { x: -(idx + 1) * 1.5 }
+                        ? { x: -(idx + 1) * 1.25 }
                         : { x: 0 }
                   }
                 >
                   <Link
                     href={link.href}
                     aria-current={active ? "page" : undefined}
+                    onClick={() => {
+                      if (currentIdx >= 0 && idx !== currentIdx) {
+                        setTabDirection(idx > currentIdx ? 1 : -1);
+                      } else {
+                        setTabDirection(0);
+                      }
+                    }}
                     className={cn(
                       "tap-control relative inline-flex min-h-11 items-center rounded-full text-ui font-semibold whitespace-nowrap transition-colors",
-                      searchExpanded ? "px-4" : "px-5",
+                      searchExpanded ? "px-3 xl:px-4" : "px-3.5 xl:px-5",
                       active ? "text-button-text" : "text-ink hover:text-button",
                     )}
                   >
@@ -220,8 +234,9 @@ export function Navbar() {
                       <motion.span
                         layoutId="nav-active-pill"
                         transition={liquidTransition}
+                        style={{ borderRadius: 9999 }}
                         aria-hidden="true"
-                        className="ios-glass-pill absolute inset-0 rounded-full"
+                        className="ios-glass-pill absolute inset-0"
                       />
                     )}
                     <span className="relative z-10">{link.label}</span>
@@ -256,7 +271,7 @@ export function Navbar() {
               className={cn(
                 "hidden min-h-11 cursor-text items-center overflow-hidden border bg-surface-elevated px-1 transition-[border-color,box-shadow] duration-[var(--duration-ui)] ease-[var(--ease-soft)] focus-within:border-button focus-within:outline-[3px] focus-within:outline-[var(--focus-ring-color)] focus-within:outline-offset-[3px] lg:flex",
                 searchExpanded
-                  ? "w-64 border-button/70 shadow-tinted-soft xl:w-80"
+                  ? "w-60 border-button/70 shadow-tinted-soft xl:w-80"
                   : "w-44 border-line xl:w-52",
               )}
             >
