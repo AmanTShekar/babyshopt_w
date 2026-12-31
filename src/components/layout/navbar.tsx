@@ -160,11 +160,11 @@ export function Navbar() {
 
             <Link
               href="/"
+              prefetch={true}
               aria-current={pathname === "/" ? "page" : undefined}
               className="group inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full pr-1.5 sm:gap-2.5"
             >
               <motion.span
-                key={pathname}
                 whileHover={reduced ? undefined : { rotate: -8, scale: 1.06 }}
                 whileTap={reduced ? undefined : { scaleX: 1.12, scaleY: 0.88 }}
                 transition={springJelly}
@@ -216,6 +216,7 @@ export function Navbar() {
                 >
                   <Link
                     href={link.href}
+                    prefetch={true}
                     aria-current={active ? "page" : undefined}
                     onClick={() => {
                       if (currentIdx >= 0 && idx !== currentIdx) {
@@ -332,6 +333,7 @@ export function Navbar() {
 
             <Link
               href="/wishlist"
+              prefetch={true}
               aria-current={isActive("/wishlist") ? "page" : undefined}
               aria-label={`Wishlist, ${wishlist.length} saved items`}
               className={cn(

@@ -275,6 +275,10 @@
     animation: nest-cloud-drift 18s ease-in-out infinite;
   }
 
+  .animate-star-twinkle {
+    animation: nest-star-twinkle 5.5s ease-in-out infinite;
+  }
+
   .animate-basket-bounce {
     animation: nest-basket-bounce 420ms var(--ease-soft) 1;
   }
@@ -335,6 +339,16 @@
   }
   50% {
     transform: translateX(14px);
+  }
+}
+
+@keyframes nest-star-twinkle {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
   }
 }
 

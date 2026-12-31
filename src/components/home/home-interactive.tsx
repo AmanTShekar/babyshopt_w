@@ -27,8 +27,8 @@ export function HeroArchPhoto() {
       className="relative mx-auto w-full max-w-[9.25rem] min-[390px]:max-w-[13.5rem] sm:max-w-[19rem] lg:max-w-[24.5rem]"
     >
       {/* Subtle tiny stitched stars around the nursery window */}
-      <StarStitchSvg className="pointer-events-none absolute -top-3 -left-3 hidden h-6 w-6 lg:block" />
-      <StarStitchSvg className="pointer-events-none absolute -right-3 bottom-12 hidden h-5 w-5 opacity-80 lg:block" />
+      <StarStitchSvg className="animate-star-twinkle pointer-events-none absolute -top-3 -left-3 hidden h-6 w-6 lg:block" />
+      <StarStitchSvg className="animate-star-twinkle pointer-events-none absolute -right-3 bottom-12 hidden h-5 w-5 lg:block [animation-delay:-2.4s]" />
 
       {/* Nursery window arch frame (no floating stat boxes) */}
       <div className="nursery-arch border-2 border-dashed border-line-strong bg-surface-elevated p-2 shadow-tinted-lg">
@@ -56,7 +56,7 @@ export function HeroClouds() {
       <div className="container-nest relative h-20">
         <CloudLineSvg className="animate-cloud-drift absolute top-0 right-4 hidden h-7 w-20 text-line-strong/70 min-[390px]:block sm:h-9 sm:w-28" />
         <CloudLineSvg className="animate-cloud-drift absolute top-8 left-10 hidden h-6 w-16 text-line-strong/55 lg:block [animation-delay:-7s]" />
-        <StarStitchSvg className="absolute top-3 left-1/3 hidden h-4 w-4 opacity-70 lg:block" />
+        <StarStitchSvg className="animate-star-twinkle absolute top-3 left-1/3 hidden h-4 w-4 lg:block [animation-delay:-1.2s]" />
       </div>
     </div>
   );

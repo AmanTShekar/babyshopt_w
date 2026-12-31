@@ -282,6 +282,7 @@ export function MobileTabBar() {
               <Link
                 key={tab.id}
                 href={tab.href}
+                prefetch={true}
                 draggable={false}
                 onClick={(e) => {
                   if (suppressClickRef.current) {
