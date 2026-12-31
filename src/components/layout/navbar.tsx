@@ -11,6 +11,7 @@ import { useShop } from "@/components/shop-provider";
 import { RollingNumber } from "@/components/motion/feedback";
 import { MoonLogoMark } from "@/components/brand/logo-marks";
 import { markNavHydrated, setTabDirection } from "@/lib/tab-direction";
+import { useIsLiteTier } from "@/lib/device-tier";
 import {
   springJelly,
   springLiquid,
@@ -38,6 +39,7 @@ export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const reduced = useReducedMotion();
+  const isLite = useIsLiteTier();
   const { cartCount, basketBounceKey, wishlist, setCartOpen, cartTriggerRef } = useShop();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -159,7 +161,7 @@ export function Navbar() {
 
             <Link
               href="/"
-              prefetch={true}
+              prefetch={isLite ? false : true}
               aria-current={pathname === "/" ? "page" : undefined}
               className="group absolute left-1/2 inline-flex min-h-11 shrink-0 -translate-x-1/2 items-center gap-1.5 rounded-full px-1.5 sm:gap-2.5 lg:static lg:translate-x-0 lg:px-0 lg:pr-1.5"
             >
@@ -215,7 +217,7 @@ export function Navbar() {
                 >
                   <Link
                     href={link.href}
-                    prefetch={true}
+                    prefetch={isLite ? false : true}
                     aria-current={active ? "page" : undefined}
                     onClick={() => {
                       if (currentIdx >= 0 && idx !== currentIdx) {
@@ -332,7 +334,7 @@ export function Navbar() {
 
             <Link
               href="/wishlist"
-              prefetch={true}
+              prefetch={isLite ? false : true}
               aria-current={isActive("/wishlist") ? "page" : undefined}
               aria-label={`Wishlist, ${wishlist.length} saved items`}
               className={cn(
@@ -503,7 +505,7 @@ export function Navbar() {
                       <Link
                         key={link.href}
                         href={link.href}
-                        prefetch={true}
+                        prefetch={isLite ? false : true}
                         onClick={() => setMenuOpen(false)}
                         aria-current={active ? "page" : undefined}
                         className={cn(

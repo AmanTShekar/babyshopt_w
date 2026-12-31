@@ -1,3 +1,7 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+
 export type DeviceTier = "rich" | "balanced" | "lite";
 
 interface NavigatorWithHints extends Navigator {
@@ -60,4 +64,25 @@ export function getActiveDeviceTier(): DeviceTier {
   const attr = document.documentElement.dataset.perf;
   if (attr === "rich" || attr === "balanced" || attr === "lite") return attr;
   return "balanced";
+}
+
+function subscribeTier(callback: () => void): () => void {
+  if (typeof document === "undefined" || typeof MutationObserver === "undefined") {
+    return () => {};
+  }
+  const obs = new MutationObserver(callback);
+  obs.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-perf"],
+  });
+  return () => obs.disconnect();
+}
+
+/** Hydration-safe reactive check so lite/Save-Data devices skip eager prefetching. */
+export function useIsLiteTier(): boolean {
+  return useSyncExternalStore(
+    subscribeTier,
+    () => getActiveDeviceTier() === "lite",
+    () => false,
+  );
 }

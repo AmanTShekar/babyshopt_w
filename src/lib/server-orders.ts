@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { getProductById } from "@/data/catalog";
 import type { CheckoutPayload, PaymentMethod } from "@/lib/schemas";
 import { shopConfig } from "@/config/shop";
@@ -35,6 +36,7 @@ export interface StoredOrder {
   total: number;
 }
 
+const MAX_MEMORY_ORDERS = 200;
 const orderMemory = new Map<string, StoredOrder>();
 
 function normalizePhone(phone: string): string {
@@ -65,8 +67,8 @@ export function createTestOrder(payload: CheckoutPayload): StoredOrder {
   const total = subtotal + shipping;
 
   const shortDigits = String(Date.now()).slice(-4);
-  const rand = Math.floor(10 + Math.random() * 89);
-  const id = `LN-${shortDigits}${rand}`;
+  const randHex = randomBytes(2).toString("hex").toUpperCase();
+  const id = `LN-${shortDigits}${randHex}`;
 
   const order: StoredOrder = {
     id,
@@ -91,14 +93,19 @@ export function createTestOrder(payload: CheckoutPayload): StoredOrder {
     total,
   };
 
+  if (orderMemory.size >= MAX_MEMORY_ORDERS) {
+    const oldestKey = orderMemory.keys().next().value;
+    if (oldestKey) orderMemory.delete(oldestKey);
+  }
   orderMemory.set(id.toUpperCase(), order);
   return order;
 }
 
-export function findTestOrder(orderId: string, phone?: string): StoredOrder | null {
+export function findTestOrder(orderId: string, phone: string): StoredOrder | null {
+  const normalized = normalizePhone(phone);
+  if (normalized.length < 10) return null;
   const found = orderMemory.get(orderId.trim().toUpperCase());
-  if (!found) return null;
-  if (phone && normalizePhone(phone) !== found.customer.phone) {
+  if (!found || normalized !== found.customer.phone) {
     return null;
   }
   return found;

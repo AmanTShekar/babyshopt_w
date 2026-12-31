@@ -60,7 +60,7 @@ export default function RootLayout({
         <MotionProvider>
           <DeviceTierEffect />
           <ShopProvider>
-            <Suspense fallback={<div className="sticky top-0 z-30 h-20 w-full bg-page/80" />}>
+            <Suspense fallback={<div className="sticky top-0 z-30 h-[4.25rem] w-full bg-page/90 lg:h-20" />}>
               <Navbar />
             </Suspense>
             <div className="flex flex-1 flex-col">{children}</div>

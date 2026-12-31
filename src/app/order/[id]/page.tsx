@@ -1,8 +1,7 @@
 "use client";
 
-import { Suspense, use, useEffect, useState } from "react";
+import { Suspense, use } from "react";
 import { useShop } from "@/components/shop-provider";
-import type { StoredOrder } from "@/lib/server-orders";
 import { ButtonLink } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -19,32 +18,10 @@ function OrderPlacedInner({
 }) {
   const { id } = use(params);
   const { getLocalOrder, hydrated } = useShop();
-  const [serverOrder, setServerOrder] = useState<StoredOrder | null>(null);
-  const [checkedServer, setCheckedServer] = useState(false);
 
-  const localOrder = hydrated ? getLocalOrder(id) : null;
+  const order = hydrated ? getLocalOrder(id) : null;
 
-  useEffect(() => {
-    if (!hydrated || localOrder) {
-      return;
-    }
-    let active = true;
-    fetch(`/api/orders/${encodeURIComponent(id)}`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: { order?: StoredOrder } | null) => {
-        if (active && data?.order) setServerOrder(data.order);
-      })
-      .finally(() => {
-        if (active) setCheckedServer(true);
-      });
-    return () => {
-      active = false;
-    };
-  }, [hydrated, localOrder, id]);
-
-  const order = localOrder ?? serverOrder;
-
-  if (!hydrated || (!order && !checkedServer)) {
+  if (!hydrated) {
     return (
       <main id="main-content" className="bg-soft-page flex-1 py-16">
         <CribMobileLoader label="Loading your order..." />
@@ -57,8 +34,8 @@ function OrderPlacedInner({
       <main id="main-content" className="bg-soft-page flex-1 py-12 sm:py-16">
         <div className="container-nest max-w-2xl">
           <SleepingBearEmpty
-            title="Order not found"
-            description="We could not find that test order on this device."
+            title="Order not found on this device"
+            description="For privacy, use Track an order with your order number and phone number."
             action={
               <div className="flex flex-wrap justify-center gap-3">
                 <ButtonLink href="/track">Track an order</ButtonLink>

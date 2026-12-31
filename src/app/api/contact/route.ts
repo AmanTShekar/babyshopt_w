@@ -1,7 +1,17 @@
 import { NextResponse } from "next/server";
 import { contactFormSchema } from "@/lib/schemas";
 
+const MAX_BODY_BYTES = 32 * 1024;
+
 export async function POST(request: Request) {
+  const length = Number(request.headers.get("content-length") ?? "0");
+  if (length > MAX_BODY_BYTES) {
+    return NextResponse.json(
+      { error: "Message payload is too large." },
+      { status: 413 },
+    );
+  }
+
   try {
     const raw: unknown = await request.json();
     const parsed = contactFormSchema.safeParse(raw);

@@ -54,19 +54,23 @@ export default async function ProductPage({
     `Hello! I have a question about "${product.name}" (${formatPrice(product.price)}) on ${shopConfig.name}.`,
   );
 
+  const baseUrl = shopConfig.siteUrl.replace(/\/$/, "");
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.name,
     description: product.shortDescription,
     sku: product.id,
+    image: product.images
+      .filter((img) => Boolean(img.src))
+      .map((img) => `${baseUrl}${img.src}`),
     brand: {
       "@type": "Brand",
       name: shopConfig.name,
     },
     offers: {
       "@type": "Offer",
-      url: `${shopConfig.siteUrl}/products/${product.slug}`,
+      url: `${baseUrl}/products/${product.slug}`,
       priceCurrency: shopConfig.currency,
       price: product.price,
     },
@@ -76,7 +80,9 @@ export default async function ProductPage({
     <main id="main-content" className="fabric-grain flex-1 pb-28 pt-8 sm:pt-12 lg:pb-16">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
       />
 
       <div className="container-nest flex flex-col gap-12">

@@ -19,6 +19,7 @@ import {
 import { useShop } from "@/components/shop-provider";
 import { RollingNumber } from "@/components/motion/feedback";
 import { markNavHydrated, setTabDirection } from "@/lib/tab-direction";
+import { useIsLiteTier } from "@/lib/device-tier";
 import { cn } from "@/lib/cn";
 
 const tabs = [
@@ -51,6 +52,7 @@ export function MobileTabBar() {
   const pathname = usePathname();
   const router = useRouter();
   const reduced = useReducedMotion();
+  const isLite = useIsLiteTier();
   const { cartCount, basketBounceKey, wishlist, setCartOpen, cartOpen } = useShop();
 
   const barRef = useRef<HTMLDivElement | null>(null);
@@ -320,7 +322,7 @@ export function MobileTabBar() {
               <Link
                 key={tab.id}
                 href={tab.href}
-                prefetch={true}
+                prefetch={isLite ? false : true}
                 draggable={false}
                 onClick={(e) => {
                   if (suppressClickRef.current) {
