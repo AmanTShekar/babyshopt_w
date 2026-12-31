@@ -21,7 +21,10 @@ export function detectDeviceTier(): DeviceTier {
   if (typeof window === "undefined") return "balanced";
 
   try {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      window.matchMedia("(prefers-reduced-transparency: reduce)").matches
+    ) {
       return "lite";
     }
 

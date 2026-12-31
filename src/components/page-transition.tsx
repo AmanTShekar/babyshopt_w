@@ -46,7 +46,7 @@ export function PageTransition({ children }: { children: ReactNode }) {
             ? { duration: 0.38, ease: [0.22, 1, 0.36, 1] }
             : { duration: 0 }
         }
-        className="flex flex-1 flex-col will-change-[transform,opacity]"
+        className="flex flex-1 flex-col"
       >
         {children}
       </motion.div>
@@ -63,15 +63,19 @@ export function PageTransition({ children }: { children: ReactNode }) {
             onAnimationComplete={() => setShowClouds(false)}
             className="pointer-events-none fixed inset-0 z-20 overflow-hidden"
           >
-            {/* Soft upper drifting baby cloud */}
+            {/* Soft upper drifting baby cloud (uses layered SVG path instead of expensive filter: drop-shadow) */}
             <motion.svg
-              viewBox="0 0 420 150"
+              viewBox="0 0 420 158"
               fill="none"
               initial={{ x: cloudFrom, y: -6, scale: 0.96 }}
               animate={{ x: cloudTo, y: 8, scale: 1.04 }}
               transition={{ duration: 0.56, ease: [0.22, 1, 0.36, 1] }}
-              className="absolute top-[14svh] left-0 w-[min(26rem,82vw)] drop-shadow-[0_12px_28px_oklch(0.45_0.12_265/0.12)]"
+              className="absolute top-[14svh] left-0 w-[min(26rem,82vw)]"
             >
+              <path
+                d="M72 134h268a44 44 0 0 0 6-87.6A66 66 0 0 0 218 32a52 52 0 0 0-92 22A40 40 0 0 0 72 134Z"
+                fill="oklch(0.45 0.12 265 / 0.08)"
+              />
               <path
                 d="M72 126h268a44 44 0 0 0 6-87.6A66 66 0 0 0 218 24a52 52 0 0 0-92 22A40 40 0 0 0 72 126Z"
                 fill="oklch(0.955 0.025 265 / 0.88)"

@@ -159,6 +159,7 @@ export function MobileTabBar() {
     if (!st.dragging && Math.abs(dxTotal) > 6) {
       st.dragging = true;
       el.setPointerCapture(e.pointerId);
+      if (barRef.current) barRef.current.dataset.dragging = "true";
       // Clear any focused button inside the bar so no border flashes while scrubbing
       const active = document.activeElement;
       if (active instanceof HTMLElement && el.contains(active)) {
@@ -224,6 +225,7 @@ export function MobileTabBar() {
     if (st.dragging && el?.hasPointerCapture(e.pointerId)) {
       el.releasePointerCapture(e.pointerId);
     }
+    if (barRef.current) delete barRef.current.dataset.dragging;
 
     const wasDragging = st.dragging;
     const targetIdx = st.targetIdx;

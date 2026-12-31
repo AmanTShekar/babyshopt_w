@@ -7,7 +7,6 @@
     color: var(--color-text);
     font-size: 16px;
     -webkit-text-size-adjust: 100%;
-    scroll-behavior: smooth;
   }
 
   body {
@@ -62,36 +61,19 @@
 }
 
 @layer components {
-  /* Very light linen/fabric grain texture (no generic blobs or heavy washes) */
+  /* Lightweight linen tile (tiny static SVG pattern — same calm weave with far lower raster cost) */
   .fabric-grain {
     background-color: var(--color-page);
-    background-image:
-      repeating-linear-gradient(
-        0deg,
-        oklch(0.45 0.08 265 / 0.018) 0px,
-        oklch(0.45 0.08 265 / 0.018) 1px,
-        transparent 1px,
-        transparent 4px
-      ),
-      repeating-linear-gradient(
-        90deg,
-        oklch(0.45 0.08 265 / 0.014) 0px,
-        oklch(0.45 0.08 265 / 0.014) 1px,
-        transparent 1px,
-        transparent 4px
-      );
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 8 8'%3E%3Cpath d='M0 0h8v1H0z' fill='%234a5ea8' fill-opacity='0.024'/%3E%3Cpath d='M0 0h1v8H0z' fill='%234a5ea8' fill-opacity='0.018'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 8px 8px;
   }
 
   .bg-soft-page {
     background-color: var(--color-page);
-    background-image:
-      repeating-linear-gradient(
-        0deg,
-        oklch(0.45 0.08 265 / 0.015) 0px,
-        oklch(0.45 0.08 265 / 0.015) 1px,
-        transparent 1px,
-        transparent 5px
-      );
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 8 8'%3E%3Cpath d='M0 0h8v1H0z' fill='%234a5ea8' fill-opacity='0.018'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 8px 8px;
   }
 
   .bg-section-fade {
@@ -263,7 +245,7 @@
     box-shadow:
       inset 0 1.5px 0 oklch(1 0 0 / 0.92),
       inset 0 -1px 0 oklch(0.45 0.12 265 / 0.08),
-      var(--shadow-lg);
+      var(--shadow-md);
   }
 
   .ios-glass-pill {
@@ -440,6 +422,13 @@ html[data-perf="rich"] .ios-glass {
   background-color: oklch(0.992 0.006 265 / 0.88);
   -webkit-backdrop-filter: saturate(145%) blur(8px);
   backdrop-filter: saturate(145%) blur(8px);
+}
+
+/* Pause backdrop-filter only during active elastic pill dragging so even Safari holds 60fps */
+html[data-perf="rich"] .ios-glass[data-dragging="true"] {
+  background-color: oklch(0.994 0.005 265 / 0.94);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 html[data-perf="lite"] .ios-glass {
