@@ -1,3 +1,4 @@
+import { ViewTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { Product } from "@/data/catalog";
@@ -16,6 +17,7 @@ export interface ProductCardProps {
   sizes?: string;
   preload?: boolean;
   compactMobile?: boolean;
+  enableMorph?: boolean;
   className?: string;
 }
 
@@ -25,6 +27,7 @@ export function ProductCard({
   sizes = "(max-width: 639px) 50vw, (max-width: 1023px) 33vw, 25vw",
   preload = false,
   compactMobile = false,
+  enableMorph = true,
   className,
 }: ProductCardProps) {
   const targetHref = href ?? `/products/${product.slug}`;
@@ -95,16 +98,37 @@ export function ProductCard({
         <Link
           href={targetHref}
           prefetch={false}
+          transitionTypes={["nav-forward"]}
           aria-label={`View ${product.name}`}
           className="block h-full w-full"
         >
-          <ProductCardHoverFrame
-            hasSwap={hasSwap}
-            secondarySrc={secondary?.src}
-            sizes={sizes}
-            primary={primaryMedia}
-            fallbackSecondary={fallbackSecondary}
-          />
+          {enableMorph && primary.src ? (
+            <ViewTransition
+              name={`product-photo-${product.id}`}
+              share="liquid-morph"
+              default="none"
+            >
+              <div className="relative h-full w-full">
+                <ProductCardHoverFrame
+                  hasSwap={hasSwap}
+                  secondarySrc={secondary?.src}
+                  prefetchHref={targetHref}
+                  sizes={sizes}
+                  primary={primaryMedia}
+                  fallbackSecondary={fallbackSecondary}
+                />
+              </div>
+            </ViewTransition>
+          ) : (
+            <ProductCardHoverFrame
+              hasSwap={hasSwap}
+              secondarySrc={secondary?.src}
+              prefetchHref={targetHref}
+              sizes={sizes}
+              primary={primaryMedia}
+              fallbackSecondary={fallbackSecondary}
+            />
+          )}
         </Link>
 
         <WishlistButton
@@ -125,6 +149,7 @@ export function ProductCard({
             <Link
               href={targetHref}
               prefetch={false}
+              transitionTypes={["nav-forward"]}
               className="line-clamp-2 hover:underline underline-offset-4"
             >
               {product.name}

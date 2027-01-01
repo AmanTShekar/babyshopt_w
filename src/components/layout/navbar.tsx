@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { AnimatePresence, LayoutGroup, m, useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { Heart, Menu, Search, ShoppingBasket, X } from "lucide-react";
 import { shopConfig } from "@/config/shop";
 import { categories } from "@/data/catalog";
@@ -49,20 +49,78 @@ export function Navbar() {
   const desktopInputRef = useRef<HTMLInputElement | null>(null);
   const mobileInputRef = useRef<HTMLInputElement | null>(null);
   const mobileTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const navRailRef = useRef<HTMLElement | null>(null);
+  const navPillRef = useRef<HTMLSpanElement | null>(null);
+  const navLinkRefs = useRef<Array<HTMLAnchorElement | null>>([]);
+  const navPillReadyRef = useRef(false);
   const searchBlurTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const searchExpanded = searchFocused || navQuery.length > 0;
+  const liquidTransition = reduced ? { duration: 0 } : springLiquid;
+
+  function isActive(href: string): boolean {
+    if (href === "/") return pathname === "/";
+    if (href === "/shop/gifts") return pathname === "/shop/gifts";
+    if (href === "/shop") {
+      return (
+        pathname === "/shop" ||
+        (pathname.startsWith("/shop/") && pathname !== "/shop/gifts") ||
+        pathname.startsWith("/products/")
+      );
+    }
+    return pathname === href || pathname.startsWith(`${href}/`);
+  }
+
+  const activeNavIdx = primaryLinks.findIndex((item) => isActive(item.href));
+
+  // Update the single sliding pill strictly via DOM refs (horizontal translate3d only, zero re-renders, zero vertical dip)
+  const syncDesktopPill = useCallback(
+    (animate: boolean) => {
+      const rail = navRailRef.current;
+      const pill = navPillRef.current;
+      if (!rail || !pill) return;
+      if (activeNavIdx < 0) {
+        pill.style.opacity = "0";
+        delete rail.dataset.pillReady;
+        navPillReadyRef.current = false;
+        return;
+      }
+      const el = navLinkRefs.current[activeNavIdx];
+      if (!el || el.offsetWidth === 0) return;
+      const shouldAnimate = animate && navPillReadyRef.current && !reduced;
+      pill.style.transition = shouldAnimate
+        ? "transform 340ms cubic-bezier(0.34, 1.24, 0.64, 1), width 300ms cubic-bezier(0.22, 1, 0.36, 1)"
+        : "none";
+      pill.style.width = `${el.offsetWidth}px`;
+      pill.style.transform = `translate3d(${el.offsetLeft}px, 0, 0)`;
+      pill.style.opacity = "1";
+      rail.dataset.pillReady = "1";
+      navPillReadyRef.current = true;
+    },
+    [activeNavIdx, reduced],
+  );
+
+  useLayoutEffect(() => {
+    syncDesktopPill(true);
+  }, [activeNavIdx, searchExpanded, syncDesktopPill]);
+
+  useEffect(() => {
+    const rail = navRailRef.current;
+    if (!rail || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => syncDesktopPill(false));
+    ro.observe(rail);
+    return () => ro.disconnect();
+  }, [syncDesktopPill]);
+
+  // On routes where MobileTabBar hides (checkout & product detail), keep Cart visible top-right on phones
+  const hideBottomBar =
+    pathname.startsWith("/checkout") || pathname.startsWith("/products/");
 
   useEffect(() => {
     return () => {
       if (searchBlurTimerRef.current) clearTimeout(searchBlurTimerRef.current);
     };
   }, []);
-
-  const searchExpanded = searchFocused || navQuery.length > 0;
-  const liquidTransition = reduced ? { duration: 0 } : springLiquid;
-
-  // On routes where MobileTabBar hides (checkout & product detail), keep Cart visible top-right on phones
-  const hideBottomBar =
-    pathname.startsWith("/checkout") || pathname.startsWith("/products/");
 
   useEffect(() => {
     if (!mobileSearchOpen) return;
@@ -93,7 +151,9 @@ export function Navbar() {
       return;
     }
     setMobileSearchOpen(false);
-    router.push(`/search?q=${encodeURIComponent(cleaned)}`);
+    router.push(`/search?q=${encodeURIComponent(cleaned)}`, {
+      transitionTypes: ["nav-forward"],
+    });
   }
 
   function closeMobileSearch() {
@@ -130,25 +190,18 @@ export function Navbar() {
     };
   }, [menuOpen]);
 
-  function isActive(href: string): boolean {
-    if (href === "/") return pathname === "/";
-    if (href === "/shop/gifts") return pathname === "/shop/gifts";
-    if (href === "/shop") {
-      return (pathname === "/shop" || pathname.startsWith("/shop/")) && pathname !== "/shop/gifts";
-    }
-    return pathname === href || pathname.startsWith(`${href}/`);
-  }
-
   return (
     <>
-      <header className="sticky top-0 z-30 w-full px-3 pt-2 pb-1 sm:px-5 lg:pt-3">
-        <LayoutGroup id="navbar-liquid">
-          <div
-            className={cn(
-              "ios-glass relative mx-auto flex h-14 max-w-[72rem] items-center justify-between gap-1.5 rounded-full px-1.5 transition-[background-color,border-color] duration-[var(--duration-ui)] ease-[var(--ease-soft)] sm:h-16 sm:gap-2.5 sm:px-3",
-              scrolled && "border-line-strong/80",
-            )}
-          >
+      <header
+        style={{ viewTransitionName: "site-header" }}
+        className="sticky top-0 z-30 w-full px-3 pt-2 pb-1 sm:px-5 lg:pt-3"
+      >
+        <div
+          className={cn(
+            "ios-glass relative mx-auto flex h-14 max-w-[72rem] items-center justify-between gap-1.5 rounded-full px-1.5 transition-[background-color,border-color] duration-[var(--duration-ui)] ease-[var(--ease-soft)] sm:h-16 sm:gap-2.5 sm:px-3",
+            scrolled && "border-line-strong/80",
+          )}
+        >
           {/* Left: Mobile menu + plush moon logo */}
           <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
             <m.button
@@ -166,6 +219,7 @@ export function Navbar() {
             <Link
               href="/"
               prefetch={isLite || pathname === "/" ? false : undefined}
+              transitionTypes={pathname !== "/" ? ["nav-back"] : undefined}
               aria-current={pathname === "/" ? "page" : undefined}
               className="group absolute left-1/2 inline-flex min-h-11 shrink-0 -translate-x-1/2 items-center gap-1.5 rounded-full px-1.5 sm:gap-2.5 lg:static lg:translate-x-0 lg:px-0 lg:pr-1.5"
             >
@@ -188,58 +242,52 @@ export function Navbar() {
             </Link>
           </div>
 
-          {/* Center: Minimal desktop 4-link pill rail (Home, Shop, Gifts, About) with smooth pill shift */}
+          {/* Center: Minimal desktop 4-link pill rail (Home, Shop, Gifts, About) with horizontal-only GPU glide */}
           <nav
+            ref={navRailRef}
             aria-label="Main navigation"
             className={cn(
-              "hidden items-center gap-0.5 rounded-full bg-surface/85 p-1 transition-opacity duration-[var(--duration-ui)] ease-[var(--ease-soft)] lg:flex xl:gap-1",
+              "relative hidden items-center gap-0.5 rounded-full bg-surface/85 p-1 transition-opacity duration-[var(--duration-ui)] ease-[var(--ease-soft)] lg:flex xl:gap-1",
               searchExpanded && "gap-0.5 opacity-88",
             )}
           >
+            <span
+              ref={navPillRef}
+              aria-hidden="true"
+              style={{ opacity: 0 }}
+              className="ios-glass-pill pointer-events-none absolute top-1 bottom-1 left-0 rounded-full will-change-transform"
+            />
             {primaryLinks.map((link, idx) => {
-              const active = isActive(link.href);
-              const currentIdx = primaryLinks.findIndex((item) => isActive(item.href));
+              const active = idx === activeNavIdx;
               return (
-                <m.div
+                <Link
                   key={link.href}
-                  transition={liquidTransition}
-                  animate={
-                    reduced
-                      ? undefined
-                      : searchExpanded
-                        ? { x: -(idx + 1) * 1.25 }
-                        : { x: 0 }
+                  ref={(node) => {
+                    navLinkRefs.current[idx] = node;
+                  }}
+                  href={link.href}
+                  prefetch={isLite || active ? false : undefined}
+                  transitionTypes={
+                    activeNavIdx >= 0 && idx !== activeNavIdx
+                      ? [idx > activeNavIdx ? "nav-forward" : "nav-back"]
+                      : undefined
                   }
+                  aria-current={active ? "page" : undefined}
+                  onClick={() => {
+                    if (activeNavIdx >= 0 && idx !== activeNavIdx) {
+                      setTabDirection(idx > activeNavIdx ? 1 : -1);
+                    } else {
+                      setTabDirection(0);
+                    }
+                  }}
+                  className={cn(
+                    "tap-control relative z-10 inline-flex min-h-11 items-center rounded-full text-ui font-semibold whitespace-nowrap transition-colors",
+                    searchExpanded ? "px-3 xl:px-4" : "px-3.5 xl:px-5",
+                    active ? "ios-glass-pill ios-glass-pill-static text-button-text" : "text-ink hover:text-button",
+                  )}
                 >
-                  <Link
-                    href={link.href}
-                    prefetch={isLite || active ? false : undefined}
-                    aria-current={active ? "page" : undefined}
-                    onClick={() => {
-                      if (currentIdx >= 0 && idx !== currentIdx) {
-                        setTabDirection(idx > currentIdx ? 1 : -1);
-                      } else {
-                        setTabDirection(0);
-                      }
-                    }}
-                    className={cn(
-                      "tap-control relative inline-flex min-h-11 items-center rounded-full text-ui font-semibold whitespace-nowrap transition-colors",
-                      searchExpanded ? "px-3 xl:px-4" : "px-3.5 xl:px-5",
-                      active ? "text-button-text" : "text-ink hover:text-button",
-                    )}
-                  >
-                    {active && (
-                      <m.span
-                        layoutId="nav-active-pill"
-                        transition={liquidTransition}
-                        style={{ borderRadius: 9999 }}
-                        aria-hidden="true"
-                        className="ios-glass-pill absolute inset-0"
-                      />
-                    )}
-                    <span className="relative z-10">{link.label}</span>
-                  </Link>
-                </m.div>
+                  {link.label}
+                </Link>
               );
             })}
           </nav>
@@ -259,15 +307,12 @@ export function Navbar() {
               <Search className="h-5 w-5" aria-hidden="true" strokeWidth={2.1} />
             </m.button>
 
-            <m.form
-              layout
-              transition={liquidTransition}
-              style={{ borderRadius: 9999 }}
+            <form
               role="search"
               onSubmit={handleSearchSubmit}
               onClick={() => desktopInputRef.current?.focus()}
               className={cn(
-                "hidden min-h-11 cursor-text items-center overflow-hidden border bg-surface-elevated px-1 transition-[border-color,box-shadow] duration-[var(--duration-ui)] ease-[var(--ease-soft)] focus-within:border-button focus-within:outline-[3px] focus-within:outline-[var(--focus-ring-color)] focus-within:outline-offset-[3px] lg:flex",
+                "hidden min-h-11 cursor-text items-center overflow-hidden rounded-full border bg-surface-elevated px-1 transition-[width,border-color,box-shadow] duration-[var(--duration-ui)] ease-[var(--ease-soft)] focus-within:border-button focus-within:outline-[3px] focus-within:outline-[var(--focus-ring-color)] focus-within:outline-offset-[3px] lg:flex",
                 searchExpanded
                   ? "w-60 border-button/70 shadow-tinted-soft xl:w-80"
                   : "w-44 border-line xl:w-52",
@@ -328,7 +373,7 @@ export function Navbar() {
                   </m.button>
                 )}
               </AnimatePresence>
-            </m.form>
+            </form>
 
             <Link
               href="/wishlist"
@@ -383,7 +428,6 @@ export function Navbar() {
             </m.button>
           </div>
         </div>
-        </LayoutGroup>
 
         {/* Mobile & tablet drop-from-right frosted search overlay (never on desktop) */}
         <AnimatePresence>

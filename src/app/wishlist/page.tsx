@@ -1,7 +1,9 @@
 "use client";
 
+import { ViewTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { LiquidRoute } from "@/components/liquid-route";
 import { ShoppingBag, Trash2 } from "lucide-react";
 import { useShop } from "@/components/shop-provider";
 import { Button, ButtonLink } from "@/components/ui/button";
@@ -12,7 +14,8 @@ export default function WishlistPage() {
   const { wishlistProducts, addToCart, toggleWishlist, pushToast } = useShop();
 
   return (
-    <main id="main-content" className="bg-soft-page flex-1 py-10 sm:py-14">
+    <LiquidRoute>
+      <main id="main-content" className="bg-soft-page flex-1 py-10 sm:py-14">
       <div className="container-nest flex flex-col gap-8">
         <header className="flex max-w-[42rem] flex-col gap-2">
           <h1 className="font-display text-3xl font-semibold text-ink sm:text-4xl">
@@ -39,21 +42,31 @@ export default function WishlistPage() {
               >
                 <Link
                   href={`/products/${product.slug}`}
+                  transitionTypes={["nav-forward"]}
                   className="relative aspect-[4/5] w-full overflow-hidden rounded-[calc(var(--radius-control)-4px)] border border-line bg-surface sm:rounded-[var(--radius-control)]"
                 >
-                  <Image
-                    src={product.images[0].src ?? "/products/hero-blanket.jpg"}
-                    alt={product.images[0].alt}
-                    fill
-                    sizes="(max-width: 639px) 50vw, (max-width: 1023px) 33vw, 25vw"
-                    className="object-cover"
-                  />
+                  <ViewTransition
+                    name={`product-photo-${product.id}`}
+                    share="liquid-morph"
+                    default="none"
+                  >
+                    <div className="relative h-full w-full">
+                      <Image
+                        src={product.images[0].src ?? "/products/hero-blanket.jpg"}
+                        alt={product.images[0].alt}
+                        fill
+                        sizes="(max-width: 639px) 50vw, (max-width: 1023px) 33vw, 25vw"
+                        className="object-cover"
+                      />
+                    </div>
+                  </ViewTransition>
                 </Link>
                 <div className="flex min-w-0 flex-1 flex-col gap-1.5 pt-2.5 sm:gap-2 sm:pt-4">
                   <p className="truncate text-ui text-ink-secondary">{product.ageLabel}</p>
                   <h2 className="font-display text-base font-medium leading-snug text-ink sm:text-lg">
                     <Link
                       href={`/products/${product.slug}`}
+                      transitionTypes={["nav-forward"]}
                       className="line-clamp-2 hover:underline underline-offset-4"
                     >
                       {product.name}
@@ -92,6 +105,7 @@ export default function WishlistPage() {
           </div>
         )}
       </div>
-    </main>
+      </main>
+    </LiquidRoute>
   );
 }

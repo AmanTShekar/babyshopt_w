@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { LiquidRoute } from "@/components/liquid-route";
 import { ArrowRight } from "lucide-react";
 import { useShop } from "@/components/shop-provider";
 import { checkoutSchema, type PaymentMethod } from "@/lib/schemas";
@@ -42,15 +43,17 @@ export default function CheckoutPage() {
 
   if (cartItems.length === 0) {
     return (
-      <main id="main-content" className="bg-soft-page flex-1 py-12 sm:py-16">
-        <div className="container-nest max-w-2xl">
-          <SleepingBearEmpty
-            title="Nothing to check out yet"
-            description="Add an item to your cart before opening test checkout."
-            action={<ButtonLink href="/shop">Browse shop</ButtonLink>}
-          />
-        </div>
-      </main>
+      <LiquidRoute>
+        <main id="main-content" className="bg-soft-page flex-1 py-12 sm:py-16">
+          <div className="container-nest max-w-2xl">
+            <SleepingBearEmpty
+              title="Nothing to check out yet"
+              description="Add an item to your cart before opening test checkout."
+              action={<ButtonLink href="/shop">Browse shop</ButtonLink>}
+            />
+          </div>
+        </main>
+      </LiquidRoute>
     );
   }
 
@@ -130,7 +133,8 @@ export default function CheckoutPage() {
   }
 
   return (
-    <main id="main-content" className="bg-page flex-1 py-10 sm:py-14">
+    <LiquidRoute>
+      <main id="main-content" className="bg-page flex-1 py-10 sm:py-14">
       <div className="container-nest flex flex-col gap-8">
         <header className="flex flex-col items-start gap-3">
           <Badge tone="butter">Test mode only · No real payment</Badge>
@@ -387,6 +391,7 @@ export default function CheckoutPage() {
           </aside>
         </div>
       </div>
-    </main>
+      </main>
+    </LiquidRoute>
   );
 }

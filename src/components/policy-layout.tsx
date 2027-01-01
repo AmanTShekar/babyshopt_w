@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { LiquidRoute } from "@/components/liquid-route";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 
@@ -12,7 +13,8 @@ export function PolicyLayout({
   sections: Array<{ heading: string; body: string }>;
 }) {
   return (
-    <main id="main-content" className="bg-soft-page flex-1 py-10 sm:py-14">
+    <LiquidRoute>
+      <main id="main-content" className="bg-soft-page flex-1 py-10 sm:py-14">
       <div className="container-nest flex max-w-3xl flex-col gap-8">
         <header className="flex flex-col items-start gap-3">
           <Badge tone="surface">Draft · Confirm details before launch</Badge>
@@ -44,7 +46,8 @@ export function PolicyLayout({
           </ButtonLink>
         </div>
       </div>
-    </main>
+      </main>
+    </LiquidRoute>
   );
 }
 

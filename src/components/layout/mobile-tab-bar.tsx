@@ -57,6 +57,7 @@ export function MobileTabBar() {
 
   const barRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
+  const pillElRef = useRef<HTMLSpanElement | null>(null);
   const slotWidthRef = useRef(0);
   const dragStateRef = useRef<{
     pointerId: number;
@@ -69,6 +70,7 @@ export function MobileTabBar() {
 
   const [dragHoverIdx, setDragHoverIdx] = useState<number | null>(null);
   const [measured, setMeasured] = useState(false);
+  const hasSyncedRef = useRef(false);
 
   // Inner sliding jelly pill (bounded cleanly within 0..maxLeft)
   const rawX = useMotionValue(0);
@@ -106,18 +108,31 @@ export function MobileTabBar() {
         if (jump || reduced) {
           rawX.jump(target);
           springX.jump(target);
+          // Write directly to DOM so <m.span> never flashes at x=0 before LazyMotion domMax resolves
+          if (pillElRef.current) {
+            pillElRef.current.style.transform = `translate3d(${target}px, 0, 0)`;
+          }
         } else {
           rawX.set(target);
         }
       }
-      setMeasured(true);
     },
     [rawX, springX, restIndex, reduced],
   );
 
   useLayoutEffect(() => {
-    if (hidden) return;
-    syncPillToRest(!measured);
+    if (hidden) {
+      hasSyncedRef.current = false;
+      return;
+    }
+    const isInitial = !hasSyncedRef.current;
+    hasSyncedRef.current = true;
+    syncPillToRest(isInitial);
+    if (isInitial && !measured) {
+      // Wait one frame so Motion commits springX.jump(target) before swapping off the SSR static pill
+      const id = requestAnimationFrame(() => setMeasured(true));
+      return () => cancelAnimationFrame(id);
+    }
   }, [hidden, measured, syncPillToRest]);
 
   useEffect(() => {
@@ -259,7 +274,16 @@ export function MobileTabBar() {
         pageTabIndex >= 0 ? (targetIdx > pageTabIndex ? 1 : -1) : 0,
       );
       if (cartOpen) setCartOpen(false);
-      router.push(targetTab.href);
+      const dragDir =
+        pageTabIndex >= 0 ? (targetIdx > pageTabIndex ? 1 : -1) : 0;
+      router.push(targetTab.href, {
+        transitionTypes:
+          dragDir === 1
+            ? ["nav-forward"]
+            : dragDir === -1
+              ? ["nav-back"]
+              : undefined,
+      });
     } else if (cartOpen && targetIdx === pageTabIndex) {
       setCartOpen(false);
     }
@@ -272,6 +296,7 @@ export function MobileTabBar() {
   return (
     <nav
       aria-label="Mobile quick navigation"
+      style={{ viewTransitionName: "mobile-tab-bar" }}
       className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center px-3 pb-[max(0.65rem,env(safe-area-inset-bottom))] lg:hidden"
     >
       <m.div
@@ -292,24 +317,28 @@ export function MobileTabBar() {
           onPointerCancel={(e) => finishDrag(e, true)}
           className="relative grid touch-pan-y grid-cols-5 items-center"
         >
-          {/* Single persistent GPU-only bounded jelly pill — zero border flash */}
+          {/* Single persistent GPU-only bounded jelly pill — SSR-positioned immediately with zero flash */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0"
           >
+            {!measured && visualActiveIndex >= 0 && (
+              <span
+                style={{ left: `${visualActiveIndex * 20}%` }}
+                className="ios-glass-pill absolute inset-y-0 w-1/5 rounded-full"
+              />
+            )}
             <m.span
+              ref={pillElRef}
               style={{
                 x: reduced ? rawX : springX,
                 scaleX: reduced ? 1 : springScaleX,
                 scaleY: reduced ? 1 : springScaleY,
                 borderRadius: 9999,
-                opacity: visualActiveIndex >= 0 ? 1 : 0,
+                opacity: measured && visualActiveIndex >= 0 ? 1 : 0,
                 transformOrigin: "center center",
               }}
-              className={cn(
-                "ios-glass-pill block h-full w-1/5 transition-opacity duration-150 will-change-transform",
-                !measured && visualActiveIndex >= 0 && "hidden",
-              )}
+              className="ios-glass-pill block h-full w-1/5 will-change-transform"
             />
           </div>
 
@@ -321,6 +350,11 @@ export function MobileTabBar() {
                 key={tab.id}
                 href={tab.href}
                 prefetch={isLite || pageTabIndex === idx ? false : undefined}
+                transitionTypes={
+                  pageTabIndex >= 0 && idx !== pageTabIndex
+                    ? [idx > pageTabIndex ? "nav-forward" : "nav-back"]
+                    : undefined
+                }
                 draggable={false}
                 onClick={(e) => {
                   if (suppressClickRef.current) {

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { LiquidRoute } from "@/components/liquid-route";
 import { AlertCircle, MessageCircle } from "lucide-react";
 import { getWhatsappUrl, shopConfig } from "@/config/shop";
 import { ButtonLink } from "@/components/ui/button";
@@ -14,7 +15,8 @@ export default function FailedPaymentPage() {
   );
 
   return (
-    <main id="main-content" className="bg-page flex flex-1 items-center py-16">
+    <LiquidRoute>
+      <main id="main-content" className="bg-page flex flex-1 items-center py-16">
       <div className="container-nest max-w-xl">
         <div className="flex flex-col items-center gap-5 rounded-[var(--radius-card)] border border-line bg-surface-elevated p-8 text-center">
           <span
@@ -55,6 +57,7 @@ export default function FailedPaymentPage() {
           </a>
         </div>
       </div>
-    </main>
+      </main>
+    </LiquidRoute>
   );
 }

@@ -2,6 +2,7 @@
 
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { LiquidRoute } from "@/components/liquid-route";
 import { useShop } from "@/components/shop-provider";
 import { trackOrderSchema } from "@/lib/schemas";
 import type { StoredOrder } from "@/lib/server-orders";
@@ -148,21 +149,23 @@ function TrackFormInner() {
 
 export default function TrackPage() {
   return (
-    <main id="main-content" className="bg-soft-page flex-1 py-10 sm:py-14">
-      <div className="container-nest flex max-w-3xl flex-col gap-8">
-        <header className="flex flex-col gap-2">
-          <h1 className="font-display text-3xl font-semibold text-ink sm:text-4xl">
-            Track your order
-          </h1>
-          <p className="text-base text-ink-secondary">
-            Enter your test order number and phone number to check status.
-          </p>
-        </header>
+    <LiquidRoute>
+      <main id="main-content" className="bg-soft-page flex-1 py-10 sm:py-14">
+        <div className="container-nest flex max-w-3xl flex-col gap-8">
+          <header className="flex flex-col gap-2">
+            <h1 className="font-display text-3xl font-semibold text-ink sm:text-4xl">
+              Track your order
+            </h1>
+            <p className="text-base text-ink-secondary">
+              Enter your test order number and phone number to check status.
+            </p>
+          </header>
 
-        <Suspense fallback={<CribMobileLoader label="Loading tracker..." />}>
-          <TrackFormInner />
-        </Suspense>
-      </div>
-    </main>
+          <Suspense fallback={<CribMobileLoader label="Loading tracker..." />}>
+            <TrackFormInner />
+          </Suspense>
+        </div>
+      </main>
+    </LiquidRoute>
   );
 }

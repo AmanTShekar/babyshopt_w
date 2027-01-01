@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { LiquidRoute } from "@/components/liquid-route";
 import { Clock, MapPin, MessageCircle, Phone } from "lucide-react";
 import { getWhatsappUrl, shopConfig } from "@/config/shop";
 import { ContactForm } from "@/components/contact-form";
@@ -12,7 +13,8 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <main id="main-content" className="bg-soft-page flex-1 py-10 sm:py-14">
+    <LiquidRoute>
+      <main id="main-content" className="bg-soft-page flex-1 py-10 sm:py-14">
       <div className="container-nest flex flex-col gap-10">
         <header className="flex max-w-[44rem] flex-col gap-2">
           <h1 className="font-display text-3xl font-semibold text-ink sm:text-4xl">
@@ -83,6 +85,7 @@ export default function ContactPage() {
           </div>
         </div>
       </div>
-    </main>
+      </main>
+    </LiquidRoute>
   );
 }

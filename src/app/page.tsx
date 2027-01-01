@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { LiquidRoute } from "@/components/liquid-route";
 import { ArrowRight, MessageCircle } from "lucide-react";
 import { categories, products } from "@/data/catalog";
 import { getWhatsappUrl, shopConfig } from "@/config/shop";
@@ -26,7 +27,8 @@ const shelfPicks = products.filter((p) => p.isFeatured).slice(0, 4);
 
 export default function HomePage() {
   return (
-    <main id="main-content" className="fabric-grain relative flex flex-col">
+    <LiquidRoute>
+      <main id="main-content" className="fabric-grain relative flex flex-col">
       {/* 1. Hero (100svh min, photo-first on phone without scrolling, arched window right on desktop) */}
       <section className="relative flex min-h-[calc(100svh-4.75rem)] flex-col justify-center overflow-hidden py-3 pb-24 sm:py-10 sm:pb-24 lg:py-12">
         <HeroClouds />
@@ -326,6 +328,7 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-    </main>
+      </main>
+    </LiquidRoute>
   );
 }

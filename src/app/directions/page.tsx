@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { LiquidRoute } from "@/components/liquid-route";
 import { DirectionsClient } from "@/components/directions/directions-client";
 import { CribMobileLoader } from "@/components/motion/baby-loaders";
 
@@ -13,7 +14,8 @@ export const metadata: Metadata = {
 
 export default function DirectionsPage() {
   return (
-    <main id="main-content" className="fabric-grain flex-1 py-10 sm:py-14">
+    <LiquidRoute>
+      <main id="main-content" className="fabric-grain flex-1 py-10 sm:py-14">
       <div className="container-nest flex flex-col gap-8">
         <header className="flex max-w-[46rem] flex-col gap-2">
           <p className="text-ui font-semibold text-ink-secondary">
@@ -32,6 +34,7 @@ export default function DirectionsPage() {
           <DirectionsClient />
         </Suspense>
       </div>
-    </main>
+      </main>
+    </LiquidRoute>
   );
 }

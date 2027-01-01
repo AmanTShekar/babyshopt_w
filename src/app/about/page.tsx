@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { Metadata } from "next";
+import { LiquidRoute } from "@/components/liquid-route";
 import { ArrowRight } from "lucide-react";
 import { shopConfig } from "@/config/shop";
 import { ButtonLink } from "@/components/ui/button";
@@ -12,7 +13,8 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
   return (
-    <main id="main-content" className="bg-soft-page flex-1 py-10 sm:py-16">
+    <LiquidRoute>
+      <main id="main-content" className="bg-soft-page flex-1 py-10 sm:py-16">
       <div className="container-nest flex flex-col gap-12">
         <section className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
           <div className="flex flex-col items-start gap-5 lg:col-span-7">
@@ -54,6 +56,7 @@ export default function AboutPage() {
           </div>
         </section>
       </div>
-    </main>
+      </main>
+    </LiquidRoute>
   );
 }

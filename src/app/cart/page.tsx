@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { LiquidRoute } from "@/components/liquid-route";
 import { Minus, Plus, Trash2 } from "lucide-react";
 import { shopConfig } from "@/config/shop";
 import { useShop } from "@/components/shop-provider";
@@ -25,7 +26,8 @@ export default function CartPage() {
   } = useShop();
 
   return (
-    <main id="main-content" className="bg-soft-page flex-1 py-10 sm:py-14">
+    <LiquidRoute>
+      <main id="main-content" className="bg-soft-page flex-1 py-10 sm:py-14">
       <div className="container-nest flex flex-col gap-8">
         <header className="flex max-w-[42rem] flex-col gap-2">
           <h1 className="font-display text-3xl font-semibold text-ink sm:text-4xl">
@@ -178,6 +180,7 @@ export default function CartPage() {
           </div>
         )}
       </div>
-    </main>
+      </main>
+    </LiquidRoute>
   );
 }

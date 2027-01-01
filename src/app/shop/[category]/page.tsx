@@ -1,7 +1,9 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import { LiquidRoute } from "@/components/liquid-route";
 import {
   categories,
   getCategoryBySlug,
@@ -30,7 +32,43 @@ export async function generateMetadata({
   };
 }
 
-export default async function CategoryPage({
+function CategoryShellFallback() {
+  return (
+    <>
+      <section className="border-b border-line bg-surface py-10 sm:py-14">
+        <div className="container-nest flex flex-col gap-5">
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-ui text-ink-secondary">
+            <Link href="/" transitionTypes={["nav-back"]} className="hover:text-ink hover:underline">
+              Home
+            </Link>
+            <span aria-hidden="true">/</span>
+            <Link href="/shop" transitionTypes={["nav-back"]} className="hover:text-ink hover:underline">
+              Shop
+            </Link>
+            <span aria-hidden="true">/</span>
+            <span className="inline-block h-5 w-16 rounded-full bg-line/70" aria-hidden="true" />
+          </nav>
+          <div className="flex max-w-[44rem] flex-col gap-3" aria-hidden="true">
+            <div className="h-10 w-56 rounded-[var(--radius-control)] bg-line/70" />
+            <div className="h-5 w-full max-w-md rounded-full bg-line/60" />
+          </div>
+        </div>
+      </section>
+      <section className="container-nest pt-10 sm:pt-12" aria-busy="true" aria-label="Loading category items">
+        <div className="grid grid-cols-2 gap-x-3 gap-y-4 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div
+              key={i}
+              className="aspect-[4/5] w-full rounded-[var(--radius-card)] border border-line bg-surface-elevated"
+            />
+          ))}
+        </div>
+      </section>
+    </>
+  );
+}
+
+async function CategoryContent({
   params,
 }: {
   params: Promise<{ category: string }>;
@@ -48,15 +86,15 @@ export default async function CategoryPage({
         : "bg-surface";
 
   return (
-    <main id="main-content" className="bg-soft-page flex-1 pb-16">
+    <>
       <section className={`border-b border-line py-10 sm:py-14 ${bgClass}`}>
         <div className="container-nest flex flex-col gap-5">
           <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-ui text-ink-secondary">
-            <Link href="/" className="hover:text-ink hover:underline">
+            <Link href="/" transitionTypes={["nav-back"]} className="hover:text-ink hover:underline">
               Home
             </Link>
             <span aria-hidden="true">/</span>
-            <Link href="/shop" className="hover:text-ink hover:underline">
+            <Link href="/shop" transitionTypes={["nav-back"]} className="hover:text-ink hover:underline">
               Shop
             </Link>
             <span aria-hidden="true">/</span>
@@ -88,12 +126,28 @@ export default async function CategoryPage({
         )}
 
         <div>
-          <ButtonLink href="/shop" variant="secondary" size="sm">
+          <ButtonLink href="/shop" transitionTypes={["nav-back"]} variant="secondary" size="sm">
             <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Back to shop</span>
           </ButtonLink>
         </div>
       </section>
-    </main>
+    </>
+  );
+}
+
+export default function CategoryPage({
+  params,
+}: {
+  params: Promise<{ category: string }>;
+}) {
+  return (
+    <LiquidRoute>
+      <main id="main-content" className="bg-soft-page flex-1 pb-16">
+        <Suspense fallback={<CategoryShellFallback />}>
+          <CategoryContent params={params} />
+        </Suspense>
+      </main>
+    </LiquidRoute>
   );
 }

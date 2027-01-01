@@ -1,18 +1,20 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { cn } from "@/lib/cn";
 
 /**
  * Keeps the primary product photo pure SSR HTML, and only downloads/mounts the
  * secondary hover-swap photo on pointer-fine hover/focus (zero hidden image
- * requests on mobile or desktop first load). Waits for decode/load before swapping
- * so there is never a blank flash.
+ * requests on mobile or desktop first load). Also prefetches the product route
+ * on hover/focus/touch so ViewTransition shared photo morphs skip loading.tsx.
  */
 export function ProductCardHoverFrame({
   hasSwap,
   secondarySrc,
+  prefetchHref,
   sizes,
   primary,
   fallbackSecondary,
@@ -20,15 +22,25 @@ export function ProductCardHoverFrame({
 }: {
   hasSwap: boolean;
   secondarySrc?: string;
+  prefetchHref?: string;
   sizes: string;
   primary: ReactNode;
   fallbackSecondary?: ReactNode;
   className?: string;
 }) {
+  const router = useRouter();
+  const prefetchedRef = useRef(false);
   const [armed, setArmed] = useState(false);
   const [loaded, setLoaded] = useState(!secondarySrc);
 
+  function prefetchOnce() {
+    if (!prefetchHref || prefetchedRef.current) return;
+    prefetchedRef.current = true;
+    router.prefetch(prefetchHref);
+  }
+
   function armHover() {
+    prefetchOnce();
     if (!hasSwap || armed) return;
     if (
       typeof window !== "undefined" &&
@@ -45,6 +57,7 @@ export function ProductCardHoverFrame({
     <div
       onPointerEnter={armHover}
       onFocusCapture={armHover}
+      onTouchStart={prefetchOnce}
       className={cn("relative h-full w-full", className)}
     >
       <div

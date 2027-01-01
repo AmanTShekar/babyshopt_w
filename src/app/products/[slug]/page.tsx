@@ -1,7 +1,9 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MessageCircle, RotateCcw, Truck } from "lucide-react";
+import { LiquidRoute } from "@/components/liquid-route";
 import {
   getProductBySlug,
   getRelatedProducts,
@@ -40,7 +42,34 @@ export async function generateMetadata({
   };
 }
 
-export default async function ProductPage({
+function ProductShellFallback() {
+  return (
+    <div className="container-nest flex flex-col gap-12" aria-busy="true" aria-label="Loading product details">
+      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-ui text-ink-secondary">
+        <Link href="/" transitionTypes={["nav-back"]} className="hover:text-ink hover:underline">
+          Home
+        </Link>
+        <span aria-hidden="true">/</span>
+        <Link href="/shop" transitionTypes={["nav-back"]} className="hover:text-ink hover:underline">
+          Shop
+        </Link>
+      </nav>
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12" aria-hidden="true">
+        <div className="lg:col-span-6">
+          <div className="aspect-[4/5] w-full rounded-[var(--radius-card)] border border-line bg-surface-elevated" />
+        </div>
+        <div className="flex flex-col gap-5 lg:col-span-6">
+          <div className="h-7 w-32 rounded-full bg-surface" />
+          <div className="h-11 w-3/4 rounded-[var(--radius-control)] bg-surface" />
+          <div className="h-8 w-28 rounded-[var(--radius-control)] bg-surface" />
+          <div className="h-14 w-full rounded-full bg-surface" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+async function ProductContent({
   params,
 }: {
   params: Promise<{ slug: string }>;
@@ -77,7 +106,7 @@ export default async function ProductPage({
   };
 
   return (
-    <main id="main-content" className="fabric-grain flex-1 pb-28 pt-8 sm:pt-12 lg:pb-16">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -90,16 +119,17 @@ export default async function ProductPage({
           aria-label="Breadcrumb"
           className="flex flex-wrap items-center gap-2 text-ui text-ink-secondary"
         >
-          <Link href="/" className="hover:text-ink hover:underline">
+          <Link href="/" transitionTypes={["nav-back"]} className="hover:text-ink hover:underline">
             Home
           </Link>
           <span aria-hidden="true">/</span>
-          <Link href="/shop" className="hover:text-ink hover:underline">
+          <Link href="/shop" transitionTypes={["nav-back"]} className="hover:text-ink hover:underline">
             Shop
           </Link>
           <span aria-hidden="true">/</span>
           <Link
             href={`/shop/${product.category}`}
+            transitionTypes={["nav-back"]}
             className="hover:text-ink hover:underline"
           >
             {product.categoryLabel}
@@ -242,6 +272,22 @@ export default async function ProductPage({
           </div>
         </div>
       </div>
-    </main>
+    </>
+  );
+}
+
+export default function ProductPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <LiquidRoute>
+      <main id="main-content" className="fabric-grain flex-1 pb-28 pt-8 sm:pt-12 lg:pb-16">
+        <Suspense fallback={<ProductShellFallback />}>
+          <ProductContent params={params} />
+        </Suspense>
+      </main>
+    </LiquidRoute>
   );
 }

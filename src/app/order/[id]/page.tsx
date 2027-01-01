@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, use } from "react";
+import { LiquidRoute } from "@/components/liquid-route";
 import { useShop } from "@/components/shop-provider";
 import { ButtonLink } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -135,14 +136,16 @@ export default function OrderPlacedPage({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <Suspense
-      fallback={
-        <main id="main-content" className="bg-soft-page flex-1 py-16">
-          <CribMobileLoader label="Loading your order..." />
-        </main>
-      }
-    >
-      <OrderPlacedInner params={params} />
-    </Suspense>
+    <LiquidRoute>
+      <Suspense
+        fallback={
+          <main id="main-content" className="bg-soft-page flex-1 py-16">
+            <CribMobileLoader label="Loading your order..." />
+          </main>
+        }
+      >
+        <OrderPlacedInner params={params} />
+      </Suspense>
+    </LiquidRoute>
   );
 }

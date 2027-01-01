@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { LiquidRoute } from "@/components/liquid-route";
 import { ArrowLeft, Heart, Play, ShoppingBag, Star } from "lucide-react";
 import { ProductCard } from "@/components/product/product-card";
 import { Badge } from "@/components/ui/badge";
@@ -99,7 +100,8 @@ const jumpLinks = [
 
 export default function StyleguidePage() {
   return (
-    <main id="main-content" className="bg-soft-page relative pb-20">
+    <LiquidRoute>
+      <main id="main-content" className="bg-soft-page relative pb-20">
       <div
         aria-hidden="true"
         className="bg-soft-glow pointer-events-none absolute inset-x-0 top-0 h-[44svh]"
@@ -346,7 +348,7 @@ export default function StyleguidePage() {
         </div>
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {styleguideSampleProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
+            <ProductCard key={product.id} product={product} enableMorph={false} />
           ))}
         </div>
       </section>
@@ -420,6 +422,7 @@ export default function StyleguidePage() {
           </ButtonLink>
         </div>
       </section>
-    </main>
+      </main>
+    </LiquidRoute>
   );
 }

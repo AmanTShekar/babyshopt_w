@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { ViewTransition, useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { Expand } from "lucide-react";
@@ -42,40 +42,46 @@ export function ProductGallery({ product }: { product: Product }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface-elevated shadow-tinted-soft">
-        <button
-          type="button"
-          onClick={openGallery}
-          aria-label={`Zoom photo ${active + 1} of ${product.images.length}`}
-          className="group relative block h-full w-full cursor-zoom-in"
-        >
-          {current.src ? (
-            <Image
-              src={current.src}
-              alt={current.alt}
-              fill
-              preload
-              loading="eager"
-              fetchPriority="high"
-              sizes="(max-width: 1023px) 100vw, 50vw"
-              className="object-cover"
-            />
-          ) : (
-            <ProductPlaceholder
-              label={current.label}
-              sublabel="Tap to open zoom gallery"
-              tone={product.categoryTone}
-              motif={current.motif}
-              variant={active % 2 === 0 ? "primary" : "secondary"}
-            />
-          )}
+      <ViewTransition
+        name={`product-photo-${product.id}`}
+        share="liquid-morph"
+        default="none"
+      >
+        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface-elevated shadow-tinted-soft">
+          <button
+            type="button"
+            onClick={openGallery}
+            aria-label={`Zoom photo ${active + 1} of ${product.images.length}`}
+            className="group relative block h-full w-full cursor-zoom-in"
+          >
+            {current.src ? (
+              <Image
+                src={current.src}
+                alt={current.alt}
+                fill
+                preload
+                loading="eager"
+                fetchPriority="high"
+                sizes="(max-width: 1023px) 100vw, 50vw"
+                className="object-cover"
+              />
+            ) : (
+              <ProductPlaceholder
+                label={current.label}
+                sublabel="Tap to open zoom gallery"
+                tone={product.categoryTone}
+                motif={current.motif}
+                variant={active % 2 === 0 ? "primary" : "secondary"}
+              />
+            )}
 
-          <span className="absolute right-4 bottom-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface-elevated/95 px-4 text-ui font-semibold text-ink shadow-tinted-soft">
-            <Expand className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Zoom</span>
-          </span>
-        </button>
-      </div>
+            <span className="absolute right-4 bottom-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface-elevated/95 px-4 text-ui font-semibold text-ink shadow-tinted-soft">
+              <Expand className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>Zoom</span>
+            </span>
+          </button>
+        </div>
+      </ViewTransition>
 
       <div
         role="tablist"

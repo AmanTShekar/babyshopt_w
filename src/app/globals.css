@@ -255,6 +255,11 @@
       var(--shadow-sm);
   }
 
+  nav[data-pill-ready="1"] .ios-glass-pill-static {
+    background-color: transparent;
+    box-shadow: none;
+  }
+
   .animate-error-shake {
     animation: nest-error-shake 320ms var(--ease-soft) 1;
   }
@@ -476,5 +481,181 @@ html[data-perf="lite"] .animate-bear-breathe {
 
   .product-card-lift:hover .product-card-image-secondary {
     transform: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Native View Transitions: calm liquid element swap (GPU-only)        */
+/* Transform + opacity only (no filter: blur) so even Safari holds     */
+/* smooth 60fps/120fps.                                                */
+/* ------------------------------------------------------------------ */
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-group(site-header),
+::view-transition-group(mobile-tab-bar) {
+  animation: none;
+  z-index: 100;
+}
+
+::view-transition-old(site-header),
+::view-transition-old(mobile-tab-bar) {
+  display: none;
+}
+
+::view-transition-new(site-header),
+::view-transition-new(mobile-tab-bar) {
+  animation: none;
+}
+
+/* Shared product photo liquid morph (card thumbnail <-> PDP hero) */
+::view-transition-group(.liquid-morph) {
+  animation-duration: 460ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 40;
+}
+
+::view-transition-old(.liquid-morph),
+::view-transition-new(.liquid-morph) {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  overflow: clip;
+  border-radius: var(--radius-card);
+  animation-duration: 460ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Directional liquid flow (moving right / deeper into shop) */
+::view-transition-old(.liquid-forward) {
+  animation:
+    190ms cubic-bezier(0.4, 0, 1, 1) both nest-vt-fade-out,
+    300ms cubic-bezier(0.4, 0, 1, 1) both nest-vt-flow-out-left;
+}
+
+::view-transition-new(.liquid-forward) {
+  animation:
+    280ms cubic-bezier(0.22, 1, 0.36, 1) 45ms both nest-vt-fade-in,
+    430ms cubic-bezier(0.22, 1, 0.36, 1) both nest-vt-flow-in-right;
+}
+
+/* Directional liquid flow (moving left / back) */
+::view-transition-old(.liquid-back) {
+  animation:
+    190ms cubic-bezier(0.4, 0, 1, 1) both nest-vt-fade-out,
+    300ms cubic-bezier(0.4, 0, 1, 1) both nest-vt-flow-out-right;
+}
+
+::view-transition-new(.liquid-back) {
+  animation:
+    280ms cubic-bezier(0.22, 1, 0.36, 1) 45ms both nest-vt-fade-in,
+    430ms cubic-bezier(0.22, 1, 0.36, 1) both nest-vt-flow-in-left;
+}
+
+/* Default liquid cross-flow for general route swaps & category changes */
+::view-transition-old(.liquid-swap) {
+  animation:
+    185ms cubic-bezier(0.4, 0, 1, 1) both nest-vt-fade-out,
+    280ms cubic-bezier(0.4, 0, 1, 1) both nest-vt-flow-out-down;
+}
+
+::view-transition-new(.liquid-swap) {
+  animation:
+    260ms cubic-bezier(0.22, 1, 0.36, 1) 45ms both nest-vt-fade-in,
+    410ms cubic-bezier(0.22, 1, 0.36, 1) both nest-vt-flow-in-up;
+}
+
+@keyframes nest-vt-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes nest-vt-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes nest-vt-flow-out-left {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-44px, 0, 0) scale(0.985);
+  }
+}
+
+@keyframes nest-vt-flow-in-right {
+  from {
+    transform: translate3d(52px, 0, 0) scale(0.986);
+  }
+  to {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes nest-vt-flow-out-right {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(44px, 0, 0) scale(0.985);
+  }
+}
+
+@keyframes nest-vt-flow-in-left {
+  from {
+    transform: translate3d(-52px, 0, 0) scale(0.986);
+  }
+  to {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes nest-vt-flow-out-down {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(0, 14px, 0) scale(0.986);
+  }
+}
+
+@keyframes nest-vt-flow-in-up {
+  from {
+    transform: translate3d(0, 22px, 0) scale(0.99);
+  }
+  to {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+html[data-perf="lite"]::view-transition-old(*),
+html[data-perf="lite"]::view-transition-new(*),
+html[data-perf="lite"]::view-transition-group(*) {
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
   }
 }
